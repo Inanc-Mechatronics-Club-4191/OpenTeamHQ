@@ -399,26 +399,15 @@ export function resolveEffectiveMcpPresets(rawConfig, mcpPresetsDoc = { presets:
   const cfg = normalizeConfig(rawConfig);
   const presets = mcpPresetsDoc?.presets || {};
   const names = new Set(cfg.mcp_presets);
-
-  const wantsGoogleModeA =
-    (cfg.adapters.email.mode === "A" && cfg.adapters.email.provider === "gmail") ||
-    (cfg.adapters.drive.mode === "A" && cfg.adapters.drive.provider === "google-drive");
-  if (wantsGoogleModeA && !names.has("google-workspace-mcp") && !names.has("google-workspace-cli") && presets["google-workspace-mcp"]) {
-    names.add("google-workspace-mcp");
-  }
-
-  const wantsMs365ModeA =
-    (cfg.adapters.email.mode === "A" && cfg.adapters.email.provider === "outlook") ||
-    (cfg.adapters.drive.mode === "A" && cfg.adapters.drive.provider === "onedrive");
-  if (wantsMs365ModeA && !names.has("ms-365-mcp-server") && presets["ms-365-mcp-server"]) {
-    names.add("ms-365-mcp-server");
-  }
-
   return [...names].filter((name) => Boolean(presets[name]));
 }
 
 export function renderAdaptersMd(rawConfig) {
   const cfg = normalizeConfig(rawConfig);
+  const explicitPresets = new Set(cfg.mcp_presets);
+  const hasGoogleMcp = explicitPresets.has("google-workspace-mcp") || explicitPresets.has("google-workspace-cli");
+  const hasMs365Mcp = explicitPresets.has("ms-365-mcp-server");
+
   const modeDesc = {
     A: "Mode A (Live MCP / Native Connector)",
     B: "Mode B (Local Sync / CLI / Macro)",
@@ -429,28 +418,50 @@ export function renderAdaptersMd(rawConfig) {
   const emailMode = cfg.adapters.email.mode;
   const isImapCapable = ["gmail", "imap", "imap-thunderbird"].includes(emailProvider);
 
+  let emailModeLabel = `${modeDesc[emailMode] || emailMode} (**draft-only**)`;
   let mailContract = "NEVER auto-send; always include YPP two-deep mentor CC. See `adapters/email-comms.md`";
   if (emailMode === "A" && emailProvider === "gmail") {
-    mailContract = "Use built-in native Gmail connector first, or `google-workspace-mcp` / `google-workspace-cli` (`gws`). NEVER auto-send; include YPP two-deep mentor CC";
+    if (hasGoogleMcp) {
+      mailContract = "Uses configured Google Workspace MCP/CLI preset (`google-workspace-mcp` / `gws`). NEVER auto-send; include YPP two-deep mentor CC";
+    } else {
+      emailModeLabel = "Mode A (Built-in AI tool plugin / native connector; **draft-only**)";
+      mailContract = "Uses your AI tool's built-in Gmail plugin (no extra MCP server or OAuth keys needed). NEVER auto-send; include YPP two-deep mentor CC";
+    }
   } else if (emailMode === "A" && emailProvider === "outlook") {
-    mailContract = "Use built-in native Outlook connector first, or `ms-365-mcp-server` (`--org-mode`). NEVER auto-send; include YPP two-deep mentor CC";
+    if (hasMs365Mcp) {
+      mailContract = "Uses configured `ms-365-mcp-server` (`--org-mode`). NEVER auto-send; include YPP two-deep mentor CC";
+    } else {
+      emailModeLabel = "Mode A (Built-in AI tool plugin / native connector; **draft-only**)";
+      mailContract = "Uses your AI tool's built-in Outlook plugin (no extra MCP server or OAuth keys needed). NEVER auto-send; include YPP two-deep mentor CC";
+    }
   } else if (emailMode === "B" && isImapCapable) {
     mailContract = "Run `python adapters/email/imap_draft_sync.py check` / `draft` (stdlib only, no send capability) or `gmail-apps-script-draft-helper.gs` for locked Google Workspace. Include YPP two-deep mentor CC";
   } else if (emailMode === "B" && emailProvider === "outlook") {
     mailContract = "Run `node adapters/email/make-eml-draft.mjs` (`.eml` draft with `X-Unsent: 1`; New Outlook >= `1.2026.105.100+`). NEVER auto-send; include YPP two-deep mentor CC";
   }
 
+  let driveModeLabel = modeDesc[cfg.adapters.drive.mode] || cfg.adapters.drive.mode;
   let driveContract = "See `adapters/drive-knowledge.md` (Mode B desktop sync bypasses K-12 OAuth blocks)";
   if (cfg.adapters.drive.mode === "A" && cfg.adapters.drive.provider === "google-drive") {
-    driveContract = "Use built-in native Google Drive connector first, or `google-workspace-mcp` / `google-workspace-cli` (`gws`). Fallback: Google Drive Desktop sync";
+    if (hasGoogleMcp) {
+      driveContract = "Uses configured Google Workspace MCP/CLI preset (`google-workspace-mcp` / `gws`). Fallback: Google Drive Desktop sync";
+    } else {
+      driveModeLabel = "Mode A (Built-in AI tool plugin / native connector)";
+      driveContract = "Uses your AI tool's built-in Google Drive plugin (no extra MCP server or OAuth keys needed). Fallback: Google Drive Desktop sync";
+    }
   } else if (cfg.adapters.drive.mode === "A" && cfg.adapters.drive.provider === "onedrive") {
-    driveContract = "Use built-in native OneDrive connector first, or `ms-365-mcp-server` (`--org-mode`). Fallback: OneDrive Desktop sync";
+    if (hasMs365Mcp) {
+      driveContract = "Uses configured `ms-365-mcp-server` (`--org-mode`). Fallback: OneDrive Desktop sync";
+    } else {
+      driveModeLabel = "Mode A (Built-in AI tool plugin / native connector)";
+      driveContract = "Uses your AI tool's built-in OneDrive plugin (no extra MCP server or OAuth keys needed). Fallback: OneDrive Desktop sync";
+    }
   }
 
   const rows = [
     ["`memory.read` / `memory.write`", cfg.adapters.knowledge.provider, modeDesc[cfg.adapters.knowledge.mode] || cfg.adapters.knowledge.mode, "Canonical files live in `knowledge/` (`[[wikilinks]]` + CSV)"],
-    ["`drive.search` / `drive.read`", cfg.adapters.drive.provider, modeDesc[cfg.adapters.drive.mode] || cfg.adapters.drive.mode, driveContract],
-    ["`mail.draft` / `mail.search`", emailProvider, `${modeDesc[emailMode] || emailMode} (**draft-only**)`, mailContract],
+    ["`drive.search` / `drive.read`", cfg.adapters.drive.provider, driveModeLabel, driveContract],
+    ["`mail.draft` / `mail.search`", emailProvider, emailModeLabel, mailContract],
     ["`chat.digest` / `chat.draft`", cfg.adapters.chat.provider, modeDesc[cfg.adapters.chat.mode] || cfg.adapters.chat.mode, "Public channels only; never scrape student DMs or personal phones"],
     ["`tasks.list` / `tasks.add`", cfg.adapters.tasks.provider, modeDesc[cfg.adapters.tasks.mode] || cfg.adapters.tasks.mode, "Mirror active blockers and mentor decisions into `knowledge/open-loops.md`"],
     ["`cad.review` / `cad.export_bom`", cfg.adapters.cad.provider, modeDesc[cfg.adapters.cad.mode] || cfg.adapters.cad.mode, "Universal drop folder: `raw/cad/<subsystem>/` (`bom.csv`, `specs.md`, `views/*.png`)"],
@@ -459,17 +470,10 @@ export function renderAdaptersMd(rawConfig) {
   ];
 
   const table = rows.map((r) => `| ${r.join(" | ")} |`).join("\n");
-  const effectivePresets = new Set(cfg.mcp_presets);
-  if ((emailMode === "A" && emailProvider === "gmail") || (cfg.adapters.drive.mode === "A" && cfg.adapters.drive.provider === "google-drive")) {
-    if (!effectivePresets.has("google-workspace-cli")) effectivePresets.add("google-workspace-mcp");
-  }
-  if ((emailMode === "A" && emailProvider === "outlook") || (cfg.adapters.drive.mode === "A" && cfg.adapters.drive.provider === "onedrive")) {
-    effectivePresets.add("ms-365-mcp-server");
-  }
   const presetLine =
-    effectivePresets.size > 0
-      ? [...effectivePresets].map((p) => `\`${p}\``).join(", ")
-      : "_None enabled (using zero-dependency Mode B/C workflows)_";
+    explicitPresets.size > 0
+      ? [...explicitPresets].map((p) => `\`${p}\``).join(", ")
+      : "_None configured (using built-in AI tool plugins and/or zero-dependency Mode B/C workflows)_";
 
   const imapSnippet =
     emailMode === "B" && isImapCapable
@@ -779,6 +783,10 @@ export function renderSetupGuideMd(rawConfig) {
     })
     .join("\n");
 
+  const explicitPresets = new Set(cfg.mcp_presets);
+  const hasGoogleMcp = explicitPresets.has("google-workspace-mcp") || explicitPresets.has("google-workspace-cli");
+  const hasMs365Mcp = explicitPresets.has("ms-365-mcp-server");
+
   const toolNotes = [];
   const emailProvider = cfg.adapters.email.provider;
   const emailMode = cfg.adapters.email.mode;
@@ -786,7 +794,9 @@ export function renderSetupGuideMd(rawConfig) {
   if (emailProvider === "outlook") {
     if (emailMode === "A") {
       toolNotes.push(
-        "- **Outlook / M365 Email (Mode A, Draft-Only):** Use your AI tool's built-in Outlook connector first if enabled, or configure the wired `ms-365-mcp-server` (`--org-mode`) preset. Fallback: `node adapters/email/make-eml-draft.mjs` (`.eml` drafts; New Outlook >= `1.2026.105.100+`)."
+        hasMs365Mcp
+          ? "- **Outlook / M365 Email (Mode A via `ms-365-mcp-server`, Draft-Only):** Complete the `--org-mode` browser device-code login. Fallback: `node adapters/email/make-eml-draft.mjs` (`.eml` drafts; New Outlook >= `1.2026.105.100+`)."
+          : "- **Outlook / M365 Email (Mode A: Built-in AI tool plugin / native connector, Draft-Only):** Uses your AI tool's built-in Outlook connector (no extra MCP server or OAuth keys needed). Never auto-send; include YPP two-deep mentor CC."
       );
     } else {
       toolNotes.push(
@@ -796,7 +806,9 @@ export function renderSetupGuideMd(rawConfig) {
   } else if (emailProvider === "gmail") {
     if (emailMode === "A") {
       toolNotes.push(
-        "- **Gmail (Mode A, Draft-Only):** Check first if your AI tool already has a built-in native Gmail connector enabled (Codex/ChatGPT Connectors, Antigravity Marketplace, or Claude [18+]). Otherwise export `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for the wired `google-workspace-mcp` preset (or install `@googleworkspace/cli` `gws`). Never enable auto-send."
+        hasGoogleMcp
+          ? "- **Gmail (Mode A via external Google Workspace MCP/CLI, Draft-Only):** Configure your selected `google-workspace-mcp` / `google-workspace-cli` credentials below. Never enable auto-send."
+          : "- **Gmail (Mode A: Built-in AI tool plugin / native connector, Draft-Only):** Uses your AI tool's built-in Gmail plugin (no extra MCP server or Google Cloud OAuth keys needed). Never auto-send; include YPP two-deep mentor CC."
       );
     } else if (emailMode === "B") {
       toolNotes.push(
@@ -804,7 +816,7 @@ export function renderSetupGuideMd(rawConfig) {
       );
     } else {
       toolNotes.push(
-        "- **Gmail (Mode C, Draft-Only):** Save reviewed drafts in `knowledge/comms/drafts/` to paste into Gmail. Whenever you want direct Inbox/Sent sync and native Gmail Draft saving, switch `adapters.email.mode` to `B` for built-in `adapters/email/imap_draft_sync.py` or `adapters/email/gmail-apps-script-draft-helper.gs`, or `A` for native connectors / `google-workspace-mcp`."
+        "- **Gmail (Mode C, Draft-Only):** Save reviewed drafts in `knowledge/comms/drafts/` to paste into Gmail. Whenever you want direct Inbox/Sent sync and native Gmail Draft saving, switch `adapters.email.mode` to `A` (built-in plugin or `google-workspace-mcp`) or `B` (`adapters/email/imap_draft_sync.py` or `adapters/email/gmail-apps-script-draft-helper.gs`)."
       );
     }
   } else if (emailProvider === "imap" || emailProvider === "imap-thunderbird") {
@@ -826,14 +838,18 @@ export function renderSetupGuideMd(rawConfig) {
   if (cfg.adapters.drive.provider === "onedrive") {
     toolNotes.push(
       cfg.adapters.drive.mode === "A"
-        ? "- **OneDrive / M365 (Mode A):** Use your AI tool's native OneDrive connector or the wired `ms-365-mcp-server` preset (fallback: OneDrive Desktop sync folder requires zero Entra ID admin consent)."
+        ? hasMs365Mcp
+          ? "- **OneDrive / M365 (Mode A via `ms-365-mcp-server`):** Complete the `--org-mode` browser device-code login (fallback: OneDrive Desktop sync folder requires zero Entra ID admin consent)."
+          : "- **OneDrive / M365 (Mode A: Built-in AI tool plugin / native connector):** Uses your AI tool's built-in OneDrive plugin (no extra MCP server or OAuth keys needed). Fallback: OneDrive Desktop sync."
         : "- **OneDrive / M365:** Sync this folder through OneDrive Desktop (Mode B). It works without Entra ID admin consent."
     );
   } else if (cfg.adapters.drive.provider === "google-drive") {
     toolNotes.push(
       cfg.adapters.drive.mode === "A"
-        ? "- **Google Drive (Mode A):** Use your AI tool's native Google Drive connector first, or use the wired `google-workspace-mcp` / `google-workspace-cli` (`gws`) preset. Fallback: Google Drive Desktop sync."
-        : "- **Google Drive:** Drop exported summaries into `knowledge/sources/`, use Google Drive Desktop sync (Mode B), or enable `google-workspace-mcp` / `gws` (Mode A)."
+        ? hasGoogleMcp
+          ? "- **Google Drive (Mode A via external Google Workspace MCP/CLI):** Configure your selected `google-workspace-mcp` / `google-workspace-cli` credentials below. Fallback: Google Drive Desktop sync."
+          : "- **Google Drive (Mode A: Built-in AI tool plugin / native connector):** Uses your AI tool's built-in Google Drive plugin (no extra MCP server or Google Cloud OAuth keys needed). Fallback: Google Drive Desktop sync."
+        : "- **Google Drive:** Drop exported summaries into `knowledge/sources/`, use Google Drive Desktop sync (Mode B), or enable your AI tool's built-in Google Drive plugin (Mode A)."
     );
   }
 
@@ -893,13 +909,7 @@ export function renderSetupGuideMd(rawConfig) {
       ? `### Built-In AI Tool Plugins First (No API Key Needed When Available)\nCheck your AI tool's native plugins before creating manual API keys:\n${pluginMenuHints.join("\n")}\n`
       : "";
 
-  const effectivePresets = new Set(cfg.mcp_presets);
-  if ((emailMode === "A" && emailProvider === "gmail") || (cfg.adapters.drive.mode === "A" && cfg.adapters.drive.provider === "google-drive")) {
-    if (!effectivePresets.has("google-workspace-cli")) effectivePresets.add("google-workspace-mcp");
-  }
-  if ((emailMode === "A" && emailProvider === "outlook") || (cfg.adapters.drive.mode === "A" && cfg.adapters.drive.provider === "onedrive")) {
-    effectivePresets.add("ms-365-mcp-server");
-  }
+  const effectivePresets = explicitPresets;
 
   const keySteps = [];
   if (emailMode === "B" && ["gmail", "imap", "imap-thunderbird"].includes(emailProvider)) {

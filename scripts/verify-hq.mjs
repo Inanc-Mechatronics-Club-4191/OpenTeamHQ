@@ -17,7 +17,11 @@ import { ALL_PACKS, parseTeamHqYaml } from "./compiler.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const ROOT_DIR = path.resolve(__dirname, "..");
+const rootArgIdx = process.argv.indexOf("--root");
+const ROOT_DIR =
+  rootArgIdx !== -1 && process.argv[rootArgIdx + 1]
+    ? path.resolve(process.argv[rootArgIdx + 1])
+    : path.resolve(__dirname, "..");
 
 const errors = [];
 const warnings = [];
@@ -34,8 +38,17 @@ const SECRET_PATTERNS = [
   { name: "Slack Bot/User Token", regex: /\bxox[baprs]-[0-9A-Za-z-]{20,}\b/ },
   { name: "Private key block", regex: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/ },
   { name: "Google Drive resourcekey leak", regex: /[?&]resourcekey=/i },
-  { name: "Private IMC VPS/domain endpoint", regex: /\b(?:memory\.imc4191\.org|imctevitol\.org|team4191@gmail\.com)\b/i },
+  { name: "Private IMC VPS endpoint", regex: /\bmemory\.imc4191\.org\b/i },
   { name: "Microsoft Clarity tracking tag", regex: /clarity\.ms\/tag\//i },
+];
+
+// Checked ONLY when team.number === "0000" (upstream public template repo) so IMC 4191's
+// own public website/email never false-positive when Team 4191 installs OpenTeamHQ for itself.
+const TEMPLATE_ONLY_PATTERNS = [
+  {
+    name: "Upstream template contamination: IMC 4191 club website/email",
+    regex: /\b(?:imctevitol\.org|team4191@gmail\.com)\b/i,
+  },
 ];
 
 const MOJIBAKE_PATTERN = /(?:\u00C3[\x80-\xBF]|\u00E2\u20AC[\u2122\u201C\u201D\u2013\u2014]|\uFFFD)/;
@@ -190,9 +203,12 @@ function checkWikilinks() {
   }
 }
 
-function checkTreeAndSecrets() {
+function checkTreeAndSecrets(isUpstreamTemplate) {
   let skillCount = 0;
   let checkedFiles = 0;
+  const activePatterns = isUpstreamTemplate
+    ? [...SECRET_PATTERNS, ...TEMPLATE_ONLY_PATTERNS]
+    : SECRET_PATTERNS;
 
   walkAll(ROOT_DIR, (full, rel, stat) => {
     if (stat.isSymbolicLink()) {
@@ -217,7 +233,7 @@ function checkTreeAndSecrets() {
     if (rel === "scripts/verify-hq.mjs") return;
 
     const text = fs.readFileSync(full, "utf8");
-    for (const rule of SECRET_PATTERNS) {
+    for (const rule of activePatterns) {
       if (rule.allowIn?.includes(path.basename(rel))) continue;
       if (rule.regex.test(text)) {
         errors.push(`Security/privacy violation (${rule.name}) in ${rel}`);
@@ -229,9 +245,10 @@ function checkTreeAndSecrets() {
 }
 
 function main() {
-  checkTeamHqYaml();
+  const cfg = checkTeamHqYaml();
+  const isUpstreamTemplate = !cfg || String(cfg.team?.number ?? "0000") === "0000";
   checkAgentsMd();
-  const { skillCount, checkedFiles } = checkTreeAndSecrets();
+  const { skillCount, checkedFiles } = checkTreeAndSecrets(isUpstreamTemplate);
   checkWikilinks();
 
   if (warnings.length > 0) {

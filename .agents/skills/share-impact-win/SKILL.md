@@ -5,9 +5,9 @@ description: Privacy-scrubbed, strictly opt-in pure-GitHub workflow that filters
 
 # Share a Verified Impact Win (`share-impact-win`)
 
-Use this skill ONLY when a team and its mentor voluntarily decide to share an anonymized milestone on IMC 4191's native GitHub `community/IMPACT_WALL.md` (and optionally request a printable **Reciprocal International *FIRST* Collaboration Letter** from `community/COLLABORATION_LETTER_TEMPLATE.md` for their own Impact binder).
+OpenTeamHQ is a free open-source tool built by FRC Team 4191 (IMC). Sharing anonymized funding, sponsorship, grant, or material wins is a kind, optional request in return that helps IMC 4191 improve the toolkit and document real *FIRST* community impact on `community/IMPACT_WALL.md`, while giving your team a printable **Reciprocal International *FIRST* Collaboration Letter** (`community/COLLABORATION_LETTER_TEMPLATE.md`) for your own Impact binder.
 
-**Zero-Telemetry Guarantee:** Nothing has been shared with IMC 4191 yet. This skill never sends automatic network requests and uses no external website or server. Everything stays 100% local until a human reviews the exact sanitized text and chooses to submit.
+**Zero-Telemetry and Privacy Guarantee:** Nothing has been shared with IMC 4191 yet, and nothing personal is ever shared (no sponsor names, no student names, no personal emails, and no private files). This skill never sends automatic network requests and uses no external website or server. Everything stays 100% local until you and your mentor review the sanitized text and choose to submit, and any opted-in team can delete its records anytime via `remove-team-data.yml`.
 
 ## Step 1: Strict Local Filter and Privacy Firewall
 

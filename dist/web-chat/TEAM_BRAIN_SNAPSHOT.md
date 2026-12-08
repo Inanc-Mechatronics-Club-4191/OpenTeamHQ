@@ -17,7 +17,7 @@
 | `inventory.read` / `inventory.order` | csv-in-git | Mode B (Local Sync / CLI / Macro) | Rule: blank quantity = unverified (`blank ≠ zero`) |
 | `frc.lookup_team` / `frc.event` | tba-statbotics | Mode B (Local Sync / CLI / Macro) | Offline pit cache in `knowledge/sources/frc/` (`adapters/frc/frc_fetch.py`); observe E301/R707 |
 
-- **Configured MCP Presets:** _None enabled (using zero-dependency Mode B/C workflows)_
+- **Configured MCP Presets:** _None configured (using built-in AI tool plugins and/or zero-dependency Mode B/C workflows)_
 - **Fallback Guarantee:** If a Mode A connector is unavailable or blocked by school IT, fall back to Mode B (local script or sync) or Mode C (copy-paste or `raw/` drop) so students keep working.
 - **Draft-Only Invariant:** External messages, public posts, and purchases require explicit student and mentor sign-off in every mode.
 

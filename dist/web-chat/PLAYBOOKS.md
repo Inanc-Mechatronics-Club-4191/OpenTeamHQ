@@ -913,9 +913,9 @@ description: Privacy-scrubbed, strictly opt-in pure-GitHub workflow that filters
 
 # Share a Verified Impact Win (`share-impact-win`)
 
-Use this skill ONLY when a team and its mentor voluntarily decide to share an anonymized milestone on IMC 4191's native GitHub `community/IMPACT_WALL.md` (and optionally request a printable **Reciprocal International *FIRST* Collaboration Letter** from `community/COLLABORATION_LETTER_TEMPLATE.md` for their own Impact binder).
+OpenTeamHQ is a free open-source tool built by FRC Team 4191 (IMC). Sharing anonymized funding, sponsorship, grant, or material wins is a kind, optional request in return that helps IMC 4191 improve the toolkit and document real *FIRST* community impact on `community/IMPACT_WALL.md`, while giving your team a printable **Reciprocal International *FIRST* Collaboration Letter** (`community/COLLABORATION_LETTER_TEMPLATE.md`) for your own Impact binder.
 
-**Zero-Telemetry Guarantee:** Nothing has been shared with IMC 4191 yet. This skill never sends automatic network requests and uses no external website or server. Everything stays 100% local until a human reviews the exact sanitized text and chooses to submit.
+**Zero-Telemetry and Privacy Guarantee:** Nothing has been shared with IMC 4191 yet, and nothing personal is ever shared (no sponsor names, no student names, no personal emails, and no private files). This skill never sends automatic network requests and uses no external website or server. Everything stays 100% local until you and your mentor review the sanitized text and choose to submit, and any opted-in team can delete its records anytime via `remove-team-data.yml`.
 
 ## Step 1: Strict Local Filter and Privacy Firewall
 
@@ -1317,7 +1317,7 @@ Check `team-hq.yaml` for `impact_reminders` (defaults to `true`; skip completely
 - Inspect `knowledge/sponsors/impact-ledger.csv` locally (zero network calls).
 - If there is at least one confirmed row with `attribution` equal to `direct_assist` or `workflow_assisted` whose `shared_to_openteamhq` value is still `false`, and at least 30 days have passed since the last reminder date noted in `knowledge/open-loops.md` (or no reminder has been shown yet):
   - Append a short local-only note at the bottom of the briefing:
-    > *Optional community note: Your local ledger has [N] confirmed OpenTeamHQ-assisted win(s) not yet shared. Nothing has been shared with IMC 4191 yet. Everything stays 100% local unless you and your mentor choose to share. Whenever you want to add an anonymized milestone to `community/IMPACT_WALL.md` via GitHub Issue (and request a reciprocal International FIRST Collaboration Letter), run `share-impact-win`. You can opt out and remove shared records anytime via `remove-team-data.yml`, or set `impact_reminders: false` in `team-hq.yaml` to turn off these local reminders permanently.*
+    > *Optional note from IMC 4191: Your local ledger has [N] confirmed OpenTeamHQ-assisted win(s) not yet shared. OpenTeamHQ is a free open-source tool built by FRC Team 4191 (IMC). Sharing anonymized funding, sponsorship, grant, or material wins is a kind, optional request in return that helps IMC 4191 improve the tool and document real FIRST community impact. Nothing has been shared yet, and nothing personal is ever shared (no sponsor names, no student names, no personal emails, no private files). Whenever you and your mentor want to add an anonymized milestone to `community/IMPACT_WALL.md` via GitHub Issue (and request a reciprocal International FIRST Collaboration Letter), run `share-impact-win`. You can opt out and remove shared records anytime via `remove-team-data.yml`, or set `impact_reminders: false` in `team-hq.yaml` to turn off these local reminders permanently.*
   - Record the local reminder date in `knowledge/open-loops.md` so it will not repeat for at least 30 days.
 
 ---
