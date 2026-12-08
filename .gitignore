@@ -1,0 +1,52 @@
+# ==============================================================================
+# OpenTeamHQ Security & Privacy .gitignore
+# Never commit credentials, API keys, tokens, or private student/sponsor files!
+# ==============================================================================
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*token*
+*secret*
+*credential*
+*.key
+*.pem
+*.p12
+*.pfx
+service-account*.json
+client_secret*.json
+credentials.json
+token.json
+
+# Private local intake (unredacted emails, contact sheets, student forms)
+raw/private/
+raw/**/private/
+knowledge/private/
+
+# Local email drafts (.eml may contain recipient contact details)
+*.eml
+
+# Generated harness MCP configs that users might customize with local paths
+.agents/mcp_config.local.json
+.mcp.local.json
+
+# Local caches, Python, Node, OS & IDE clutter
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.obsidian/workspace*.json
+.obsidian/cache
+
+# Optional local Basic Memory SQLite index
+.basic-memory/
+*.db
+*.sqlite
+*.sqlite3

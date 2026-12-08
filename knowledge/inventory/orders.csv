@@ -1,0 +1,2 @@
+order_id,request_date,requested_by,vendor,items_summary,currency,estimated_total,mentor_approved_by,status,expected_arrival,customs_or_shipping_notes
+PO-001,2026-01-10,Mechanical Lead,REV Robotics,Example starter order row,USD,0.00,Pending Mentor,draft,,,Status values: draft | pending_mentor | ordered | in_transit | customs_hold | received | cancelled

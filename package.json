@@ -1,0 +1,28 @@
+{
+  "name": "openteamhq",
+  "version": "1.0.0",
+  "description": "OpenTeamHQ, by IMC 4191: Open-source AI Team HQ for FRC teams working in any AI tool (PR, Sponsorships, Impact, CAD, Inventory, Strategy, and Software).",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "build": "node scripts/build-hq.mjs",
+    "verify": "node scripts/verify-hq.mjs",
+    "impact:dossier": "node scripts/export-impact-dossier.mjs",
+    "test": "node scripts/build-hq.mjs && node scripts/verify-hq.mjs"
+  },
+  "keywords": [
+    "frc",
+    "first-robotics",
+    "agents-md",
+    "agent-skills",
+    "mcp",
+    "sponsorship",
+    "impact-award",
+    "team-hq"
+  ],
+  "author": "Inanc Mechatronics Club (IMC), FRC Team 4191"
+}

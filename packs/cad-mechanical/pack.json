@@ -1,0 +1,25 @@
+{
+  "id": "cad-mechanical",
+  "name": "CAD & Mechanical",
+  "version": "1.0.0",
+  "description": "Structured CAD design reviews, BOM-to-order and in-kind sponsor matching, mechanism pit/design docs, and parametric CAD helper scripts across Onshape, SolidWorks, Fusion, Inventor, and FreeCAD.",
+  "category": "technical",
+  "required": false,
+  "default_enabled": true,
+  "skills": [
+    "cad-design-review",
+    "bom-to-order",
+    "mechanism-doc",
+    "cad-helper-scripts"
+  ],
+  "knowledge_paths": [
+    "knowledge/projects/robot-specs.md",
+    "raw/cad/"
+  ],
+  "recommendedAdapters": ["cad", "drive", "inventory"],
+  "optionalMcps": [
+    "onshape-featurescript",
+    "onshape-mcp",
+    "fusion-mcp"
+  ]
+}

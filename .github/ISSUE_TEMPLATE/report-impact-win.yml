@@ -1,0 +1,154 @@
+name: "Share a Season Impact Win (Sponsors, Grants & Materials)"
+description: "100% opt-in. Share sanitized OpenTeamHQ-assisted sponsorship, grant, or in-kind material milestones for community/IMPACT_WALL.md and a Reciprocal Collaboration Letter."
+title: "[Impact Win] FRC Team "
+labels: ["impact-win"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Share a Verified Season Win (Full Credit Belongs to Your Students)
+        - Exclude unassisted or pre-existing legacy sponsors. Only include outcomes where OpenTeamHQ assisted outreach, proposals, or pipeline tracking.
+        - Privacy firewall: never include sponsor company names (unless publicly approved), sponsor contacts, student names, personal emails, or invoice files.
+        - Need Confidential Mode-B (team number hidden publicly, verified for *FIRST* judges only)? Do not post your team number in this public GitHub Issue. Confirm through a non-personal organizational team channel (`info@teamXXXX.org`, `sponsors@teamXXXX.org`, `mentors@teamXXXX.org`, team GitHub org, or official Chief Delphi post) per [`PRIVACY.md`](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/blob/main/PRIVACY.md).
+        - Every verified submission qualifies for a printable Reciprocal International *FIRST* Collaboration Letter (`community/COLLABORATION_LETTER_TEMPLATE.md`).
+
+  - type: dropdown
+    id: visibility
+    attributes:
+      label: "Visibility Mode"
+      description: "Choose how this milestone appears on community/IMPACT_WALL.md."
+      options:
+        - "public_credited (Show our FRC Team # publicly on the Wall of Wins)"
+        - "anonymous_aggregate (Exclude Team # — count only Country/Region + USD totals)"
+    validations:
+      required: true
+
+  - type: input
+    id: team_number
+    attributes:
+      label: "FRC Team Number (Leave blank ONLY if anonymous_aggregate)"
+      description: "Digits only (for example, 5432)."
+      placeholder: "5432"
+    validations:
+      required: false
+
+  - type: input
+    id: season
+    attributes:
+      label: "FRC Season"
+      value: "2027"
+    validations:
+      required: true
+
+  - type: input
+    id: country
+    attributes:
+      label: "Country / Region"
+      placeholder: "Türkiye, USA, Canada, Israel"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: is_season_cumulative
+    attributes:
+      label: "Is This a Full-Season Cumulative Update or an Individual Milestone?"
+      description: "Cumulative updates replace earlier entries for the same team and season to prevent double-counting."
+      options:
+        - "false (Individual new milestone — add to season total)"
+        - "true (Full-season cumulative total — replaces earlier entries for this season)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: attribution_tier
+    attributes:
+      label: "Honest Attribution Level"
+      description: "How did OpenTeamHQ assist your students?"
+      options:
+        - "direct_assist (Outreach pitch, sponsor packet, grant draft, or prospect list built with OpenTeamHQ)"
+        - "workflow_assisted (Pipeline follow-ups, deliverables, or renewal tracking managed in OpenTeamHQ)"
+    validations:
+      required: true
+
+  - type: input
+    id: cash_sponsorships_usd
+    attributes:
+      label: "New Cash Sponsorships Assisted (USD Equivalent)"
+      description: "Numeric USD value only (enter 0 if none). Keep separate from grants and in-kind."
+      value: "0"
+    validations:
+      required: true
+
+  - type: input
+    id: grants_usd
+    attributes:
+      label: "Competitive Grants Assisted (USD Equivalent)"
+      description: "Numeric USD value only (enter 0 if none)."
+      value: "0"
+    validations:
+      required: true
+
+  - type: input
+    id: in_kind_fmv_usd
+    attributes:
+      label: "In-Kind Materials / Services Assisted — Fair Market Value (USD Equivalent)"
+      description: "Retail or commercial Fair Market Value only (enter 0 if none). Never mix into cash."
+      value: "0"
+    validations:
+      required: true
+
+  - type: input
+    id: original_currency
+    attributes:
+      label: "Original Currency & FX Provenance"
+      description: "Format: CURRENCY | ORIGINAL_TOTAL | FX_DATE (for example: USD | 5000 | 2027-02-14 or TRY | 180000 | 2027-02-14)"
+      placeholder: "USD | 0 | 2027-02-14"
+    validations:
+      required: true
+
+  - type: input
+    id: in_kind_categories
+    attributes:
+      label: "In-Kind Material / Service Categories (Optional)"
+      description: "Comma-separated tags (for example: cnc_aluminum_stock, waterjet_machining, banner_printing, tools, fasteners)"
+      placeholder: "cnc_aluminum_stock, banner_printing"
+    validations:
+      required: false
+
+  - type: input
+    id: estimated_hours_saved
+    attributes:
+      label: "Estimated PR / Admin Hours Saved (Optional)"
+      description: "Whole number estimate."
+      value: "0"
+    validations:
+      required: false
+
+  - type: input
+    id: workshop_id
+    attributes:
+      label: "Optional Direct-Assistance / Workshop ID (Only if You Attended an IMC 4191 Live Session)"
+      description: "Leave blank for self-service open-source usage (automatically tagged Provided Published Resources per official FIRST Definitions). Enter a valid Workshop ID only if IMC 4191 assisted your team live."
+      placeholder: "Leave blank unless applicable (for example: WS-2027-01)"
+    validations:
+      required: false
+
+  - type: textarea
+    id: how_hq_helped
+    attributes:
+      label: "How OpenTeamHQ Assisted Your Students (1-3 Sentences)"
+      description: "No student names or private sponsor contacts. Example: Helped our rookie PR team research 20 local machine shops and track follow-ups; 2 shops donated 6061 bar stock and cash."
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: "Mentor Review, Privacy & FIRST Impact Verification (Unchecked by Default)"
+      options:
+        - label: "Mentor / Team Lead Review: A mentor or team lead reviewed these aggregate figures, verified that unassisted legacy sponsors are excluded, and confirmed ZERO student PII or private sponsor contacts are included."
+          required: true
+        - label: "Optional Mutual Confirmation for FIRST 'Assisted' Status: Check ONLY if IMC 4191 directly communicated with our team (workshop/office hours/direct Q&A) matching the Workshop ID above and we confirm IMC 4191 directly assisted our team."
+          required: false
+        - label: "Optional Collaboration Letter Request: We would like a printable Reciprocal International FIRST Collaboration Letter referencing this milestone."
+          required: false

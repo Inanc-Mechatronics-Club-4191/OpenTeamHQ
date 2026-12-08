@@ -1,0 +1,2 @@
+part_id,part_name,category,vendor,sku,location_bin,quantity,min_stock,unit,last_verified_date,notes
+INV-001,#10-32 x 0.75in Socket Head Cap Screw,Fasteners,McMaster-Carr,91251A344,Bin A-01,,50,pcs,,"GOLDEN RULE: Blank quantity = UNVERIFIED (never assume 0! Physically count before ordering.)"

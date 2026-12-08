@@ -1,0 +1,361 @@
+name: Process Opt-Out Team Removal
+
+# Honors opt-out / removal requests submitted via remove-team-data.yml:
+# - Deletes matching team_number entries from community/adopters.json and/or
+#   community/impact-wins.json based on removal_scope and optional season_filter
+# - Recomputes community/stats.json with anti-double-counting
+# - Regenerates ADOPTERS.md and community/IMPACT_WALL.md
+# - Posts a confirmation comment (including Mode-B private binder deletion instructions) and closes the issue
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  process-opt-out:
+    if: contains(github.event.issue.labels.*.name, 'opt-out-removal')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Process removal request & regenerate ledgers
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          node --input-type=module <<'EOF'
+          import fs from "node:fs";
+
+          const body = process.env.ISSUE_BODY || "";
+          const issueNum = process.env.ISSUE_NUMBER;
+
+          function parseForm(md) {
+            const sections = {};
+            const parts = md.split(/^### /m).slice(1);
+            for (const part of parts) {
+              const nl = part.indexOf("\n");
+              if (nl === -1) continue;
+              const heading = part.slice(0, nl).trim();
+              const value = part.slice(nl + 1).trim();
+              sections[heading] = value === "_No response_" ? "" : value;
+            }
+            return sections;
+          }
+
+          function cleanInline(str, maxLen = 180) {
+            return String(str || "")
+              .replace(/[\r\n|]+/g, " ")
+              .replace(/\s+/g, " ")
+              .trim()
+              .slice(0, maxLen);
+          }
+
+          function fmtUsd(n) {
+            return `$${Math.round(Number(n) || 0).toLocaleString("en-US")}`;
+          }
+
+          const form = parseForm(body);
+          const rawTeam = (form["FRC Team Number"] || "").replace(/[^0-9]/g, "");
+          const teamNum = Number.parseInt(rawTeam, 10);
+          if (!Number.isInteger(teamNum) || teamNum < 1 || teamNum > 99999) {
+            fs.writeFileSync("/tmp/reply.md", "Invalid team number: please enter a valid FRC team number (digits 1 to 99999) and edit the issue.");
+            fs.writeFileSync("/tmp/status.txt", "invalid");
+            process.exit(0);
+          }
+
+          const scopeRaw = (form["What Should Be Removed?"] || "").trim();
+          const removeAdopters =
+            scopeRaw.includes("ADOPTERS.md only") ||
+            scopeRaw.includes("Remove ALL our team's records");
+          const removeWins =
+            scopeRaw.includes("IMPACT_WALL.md and impact-wins.json only") ||
+            scopeRaw.includes("Remove ALL our team's records");
+
+          if (!removeAdopters && !removeWins) {
+            fs.writeFileSync("/tmp/reply.md", "Action required: please select a valid removal scope from the dropdown and edit the issue.");
+            fs.writeFileSync("/tmp/status.txt", "invalid");
+            process.exit(0);
+          }
+
+          const seasonInput = cleanInline(form["Season Filter (Optional)"] || "all", 16).toLowerCase();
+          const seasonFilter = /^\d{4}$/.test(seasonInput) ? seasonInput : "all";
+          const today = new Date().toISOString().slice(0, 10);
+
+          const adoptersPath = "community/adopters.json";
+          const winsPath = "community/impact-wins.json";
+          const workshopsPath = "community/workshops.json";
+          const statsPath = "community/stats.json";
+
+          const adopters = JSON.parse(fs.readFileSync(adoptersPath, "utf8"));
+          const wins = JSON.parse(fs.readFileSync(winsPath, "utf8"));
+          const workshops = JSON.parse(fs.readFileSync(workshopsPath, "utf8"));
+
+          let adoptersRemoved = 0;
+          let adoptersSeasonsTrimmed = 0;
+          if (removeAdopters) {
+            const nextTeams = [];
+            for (const t of adopters.teams || []) {
+              if (Number(t.team_number) !== teamNum) {
+                nextTeams.push(t);
+                continue;
+              }
+              if (seasonFilter === "all") {
+                adoptersRemoved++;
+                continue;
+              }
+              const remainingSeasons = (t.active_seasons || []).filter(s => String(s) !== seasonFilter);
+              if (remainingSeasons.length === 0) {
+                adoptersRemoved++;
+              } else {
+                if (remainingSeasons.length < (t.active_seasons || []).length) {
+                  adoptersSeasonsTrimmed++;
+                }
+                nextTeams.push({ ...t, active_seasons: remainingSeasons, updated_at: today });
+              }
+            }
+            adopters.teams = nextTeams;
+            adopters.updated_at = today;
+            fs.writeFileSync(adoptersPath, JSON.stringify(adopters, null, 2) + "\n", "utf8");
+          }
+
+          let winsRemoved = 0;
+          if (removeWins) {
+            const before = (wins.milestones || []).length;
+            wins.milestones = (wins.milestones || []).filter(m => {
+              if (Number(m.team_number) !== teamNum) return true;
+              if (seasonFilter === "all") return false;
+              return String(m.season) !== seasonFilter;
+            });
+            winsRemoved = before - wins.milestones.length;
+            wins.updated_at = today;
+            fs.writeFileSync(winsPath, JSON.stringify(wins, null, 2) + "\n", "utf8");
+          }
+
+          // Recompute ADOPTERS.md table
+          const tableLines = [
+            "| Team # | Team Name | Country / Region | Active Seasons | Packs Used | Users | Verification | Notes |",
+            "| :---: | :--- | :--- | :---: | :--- | :---: | :---: | :--- |"
+          ];
+          for (const t of adopters.teams || []) {
+            if (t.public_listing === false) continue;
+            const loc = t.state_prov ? `${t.country} (${t.state_prov})` : t.country;
+            const packStr = (t.packs_selected || []).map(p => `\`${p}\``).join(", ");
+            tableLines.push(
+              `| **${t.team_number}** | [${cleanInline(t.team_nickname, 60)}](${t.team_url}) | ${cleanInline(loc, 50)} | ${(t.active_seasons || []).join(", ")} | ${packStr} | ${t.user_count_bucket} | \`${t.verification_level}\` | ${cleanInline(t.quote || "-", 140)} |`
+            );
+          }
+          const adoptersMd = fs.readFileSync("ADOPTERS.md", "utf8");
+          const updatedAdoptersMd = adoptersMd.replace(
+            /<!-- ADOPTERS_TABLE_START -->[\s\S]*?<!-- ADOPTERS_TABLE_END -->/,
+            `<!-- ADOPTERS_TABLE_START -->\n${tableLines.join("\n")}\n<!-- ADOPTERS_TABLE_END -->`
+          );
+          fs.writeFileSync("ADOPTERS.md", updatedAdoptersMd, "utf8");
+
+          // Recompute community/stats.json (adopters + milestones with cumulative anti-double-counting)
+          const stats = JSON.parse(fs.readFileSync(statsPath, "utf8"));
+          const bucketBounds = { "1-5": [1, 5], "6-15": [6, 15], "16-30": [16, 30], "30+": [30, 50] };
+          let uMin = 0;
+          let uMax = 0;
+          const countryCounts = new Map();
+          for (const t of adopters.teams || []) {
+            const [lo, hi] = bucketBounds[t.user_count_bucket] || [5, 15];
+            uMin += lo;
+            uMax += hi;
+            if (t.country && t.country !== "Unspecified") {
+              countryCounts.set(t.country, (countryCounts.get(t.country) || 0) + 1);
+            }
+          }
+
+          const approved = (wins.milestones || []).filter(m => m.status === "recorded");
+          const byTeamSeason = new Map();
+          const activeRows = [];
+          for (const m of approved) {
+            if (m.team_number) {
+              const key = `${m.season}:${m.team_number}`;
+              if (!byTeamSeason.has(key)) byTeamSeason.set(key, []);
+              byTeamSeason.get(key).push(m);
+            } else {
+              activeRows.push(m);
+            }
+          }
+          for (const rows of byTeamSeason.values()) {
+            const cumulatives = rows.filter(r => r.is_season_cumulative);
+            if (cumulatives.length > 0) {
+              activeRows.push(cumulatives[cumulatives.length - 1]);
+            } else {
+              activeRows.push(...rows);
+            }
+          }
+
+          let cashSum = 0;
+          let grantsSum = 0;
+          let inKindSum = 0;
+          let hoursSum = 0;
+          let verifiedCount = 0;
+          let anonCount = 0;
+          let anonUsdSum = 0;
+          for (const r of activeRows) {
+            hoursSum += Number(r.estimated_hours_saved) || 0;
+            if (r.visibility === "anonymous_aggregate") {
+              anonCount++;
+              anonUsdSum += (Number(r.cash_sponsorships_usd) || 0) + (Number(r.grants_usd) || 0) + (Number(r.in_kind_fmv_usd) || 0);
+            } else {
+              verifiedCount++;
+              cashSum += Number(r.cash_sponsorships_usd) || 0;
+              grantsSum += Number(r.grants_usd) || 0;
+              inKindSum += Number(r.in_kind_fmv_usd) || 0;
+            }
+          }
+
+          const verifiedTotal = Math.round((cashSum + grantsSum + inKindSum) * 100) / 100;
+          stats.updated_at = today;
+          stats.adopting_teams_total = (adopters.teams || []).length;
+          stats.adopting_teams_external = (adopters.teams || []).filter(t => Number(t.team_number) !== 4191).length;
+          stats.countries = Array.from(countryCounts.keys()).sort();
+          stats.countries_count = stats.countries.length;
+          stats.estimated_users_min = uMin;
+          stats.estimated_users_max = uMax;
+          stats.milestones_verified_count = verifiedCount;
+          stats.milestones_anonymous_count = anonCount;
+          stats.verified_cash_sponsorships_usd = Math.round(cashSum * 100) / 100;
+          stats.verified_grants_usd = Math.round(grantsSum * 100) / 100;
+          stats.verified_in_kind_fmv_usd = Math.round(inKindSum * 100) / 100;
+          stats.verified_total_catalyzed_usd = verifiedTotal;
+          stats.estimated_hours_saved_total = hoursSum;
+          stats.badges.teams.message = `${stats.adopting_teams_total} verified`;
+          stats.badges.countries.message = String(stats.countries_count);
+          stats.badges.catalyzed.message = verifiedTotal > 0
+            ? `$${verifiedTotal.toLocaleString("en-US")} verified`
+            : "$0 (Launch Day)";
+          fs.writeFileSync(statsPath, JSON.stringify(stats, null, 2) + "\n", "utf8");
+
+          // Regenerate community/IMPACT_WALL.md
+          if (fs.existsSync("community/IMPACT_WALL.md")) {
+            let wall = fs.readFileSync("community/IMPACT_WALL.md", "utf8");
+            const kpiTable = [
+              "| Metric | Value | Notes |",
+              "| :--- | :---: | :--- |",
+              `| Verified Adopting Teams | **${stats.adopting_teams_total}** | ${stats.adopting_teams_external} external plus IMC 4191 maintainer (\`ADOPTERS.md\`) |`,
+              `| Countries Represented | **${stats.countries_count}** | ${(stats.countries || []).join(", ") || "None"} |`,
+              `| Estimated Active Users | **${stats.estimated_users_min} to ${stats.estimated_users_max}** | Sum of self-reported team size buckets (zero PII) |`,
+              `| Directly Assisted Teams (*FIRST* \`Assisted\`) | **${stats.directly_assisted_teams || 0}** | Requires logged YPP workshop or direct aid plus mutual confirmation |`,
+              `| Live YPP Workshops Hosted | **${stats.workshops_hosted || 0}** | Seasonal 45-minute virtual sessions (2+ screened mentors) |`,
+              `| Verified Cash Sponsorships Assisted | **${fmtUsd(stats.verified_cash_sponsorships_usd)}** | Mentor-confirmed, excluding unassisted legacy sponsors |`,
+              `| Verified Grants Assisted | **${fmtUsd(stats.verified_grants_usd)}** | Competitive grants assisted via OpenTeamHQ workflows |`,
+              `| Verified In-Kind Materials and Services (FMV) | **${fmtUsd(stats.verified_in_kind_fmv_usd)}** | Retail Fair Market Value, never mixed into cash |`,
+              `| Combined Verified Wins Reported | **${fmtUsd(stats.verified_total_catalyzed_usd)}** | Updated: ${today} |`
+            ].join("\n");
+
+            const countryRows = Array.from(countryCounts.entries())
+              .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+              .map(([c, n]) => `| ${cleanInline(c, 50)} | ${n} |`);
+            const countryTable = countryRows.length
+              ? ["| Country | Registered Teams |", "| :--- | :---: |", ...countryRows].join("\n")
+              : "*No adopting teams registered.*";
+
+            const publicActive = activeRows.filter(r => r.visibility !== "anonymous_aggregate");
+            let winsSection = "";
+            if (publicActive.length === 0) {
+              winsSection = "*No external verified milestones recorded yet (Launch Day baseline). Track sponsorships, grants, and in-kind materials locally with `sponsor-impact-ledger`, then optionally run `/share-impact-win` or open the [Share a Season Impact Win](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=report-impact-win.yml) issue form to appear here and request a reciprocal International FIRST Collaboration Letter.*";
+            } else {
+              const winLines = [
+                "| Season | Team | Country | FIRST Definition | Cash (USD) | Grants (USD) | In-Kind FMV (USD) | FX Provenance | How OpenTeamHQ Helped |",
+                "| :---: | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |"
+              ];
+              for (const m of publicActive.slice().reverse()) {
+                const label = m.team_number ? `FRC ${m.team_number}` : `Verified Confidential (${m.team_hash_ref || "PRIV"})`;
+                winLines.push(
+                  `| ${m.season} | **${label}** | ${cleanInline(m.country, 40)} | \`${m.first_definition_tag}\` | ${fmtUsd(m.cash_sponsorships_usd)} | ${fmtUsd(m.grants_usd)} | ${fmtUsd(m.in_kind_fmv_usd)} | ${m.original_currency} ${m.original_total} (${m.fx_date}) | ${cleanInline(m.how_hq_helped, 180)} |`
+                );
+              }
+              if (anonCount > 0) {
+                winLines.push("", `*Separate unverified anonymous submissions (excluded from verified headline totals above): ${anonCount} submission(s) totaling ${fmtUsd(anonUsdSum)} USD.*`);
+              }
+              winsSection = winLines.join("\n");
+            }
+
+            const wsList = workshops.workshops || [];
+            const wsSection = wsList.length === 0
+              ? "*Upcoming 45-minute seasonal virtual workshops (October Off-Season PR Launch, January Kickoff Setup, and February Pre-Regional Impact Prep) are announced on Chief Delphi and GitHub Discussions. Every live session maintains two-deep YPP-screened adult mentorship and stores zero minor PII.*"
+              : [
+                  "| Workshop ID | Title | Date | Attending Teams | YPP-Screened Mentors |",
+                  "| :--- | :--- | :---: | :---: | :---: |",
+                  ...wsList.map(w => `| \`${w.workshop_id}\` | ${cleanInline(w.title, 80)} | ${w.date || "-"} | ${(w.attending_teams || []).length} | ${w.mentors_present_count || 2} |`)
+                ].join("\n");
+
+            wall = wall.replace(
+              /<!-- IMPACT_KPI_START -->[\s\S]*?<!-- IMPACT_KPI_END -->/,
+              `<!-- IMPACT_KPI_START -->\n${kpiTable}\n<!-- IMPACT_KPI_END -->`
+            );
+            wall = wall.replace(
+              /<!-- COUNTRY_TABLE_START -->[\s\S]*?<!-- COUNTRY_TABLE_END -->/,
+              `<!-- COUNTRY_TABLE_START -->\n${countryTable}\n<!-- COUNTRY_TABLE_END -->`
+            );
+            wall = wall.replace(
+              /<!-- WINS_TABLE_START -->[\s\S]*?<!-- WINS_TABLE_END -->/,
+              `<!-- WINS_TABLE_START -->\n${winsSection}\n<!-- WINS_TABLE_END -->`
+            );
+            wall = wall.replace(
+              /<!-- WORKSHOPS_START -->[\s\S]*?<!-- WORKSHOPS_END -->/,
+              `<!-- WORKSHOPS_START -->\n${wsSection}\n<!-- WORKSHOPS_END -->`
+            );
+            fs.writeFileSync("community/IMPACT_WALL.md", wall, "utf8");
+          }
+
+          const replyLines = [
+            `Processed opt-out removal request for FRC Team ${teamNum} (season filter: \`${seasonFilter}\`).`,
+            "",
+            `- Adopters entries removed: ${adoptersRemoved}${adoptersSeasonsTrimmed ? ` (seasons trimmed: ${adoptersSeasonsTrimmed})` : ""}`,
+            `- Impact Wall / milestone entries removed: ${winsRemoved}`,
+            "- Updated `ADOPTERS.md`, `community/IMPACT_WALL.md`, and `community/stats.json`.",
+            "",
+            "If your team previously submitted a confidential Mode-B verification through your official organizational mailbox (`info@teamXXXX.org`, `sponsors@teamXXXX.org`, or `mentors@teamXXXX.org`), reply from that same organizational mailbox to request deletion from IMC 4191's private judge binder as well.",
+            "",
+            "To stop local-only share reminders in your own workspace, set `impact_reminders: false` in `team-hq.yaml`."
+          ];
+          fs.writeFileSync("/tmp/reply.md", replyLines.join("\n"));
+          fs.writeFileSync("/tmp/status.txt", "ok");
+          EOF
+
+      - name: Commit updated ledgers after opt-out removal
+        run: |
+          if [ "$(cat /tmp/status.txt)" = "ok" ] && [ -n "$(git status --porcelain community/adopters.json community/impact-wins.json community/stats.json community/IMPACT_WALL.md ADOPTERS.md)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add community/adopters.json community/impact-wins.json community/stats.json community/IMPACT_WALL.md ADOPTERS.md
+            git commit -m "chore(community): process opt-out removal from issue #${{ github.event.issue.number }}"
+            git push
+          fi
+
+      - name: Post confirmation comment and close issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("node:fs");
+            const body = fs.readFileSync("/tmp/reply.md", "utf8");
+            const status = fs.readFileSync("/tmp/status.txt", "utf8").trim();
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body
+            });
+            if (status === "ok") {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                state: "closed"
+              });
+            }

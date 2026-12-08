@@ -1,0 +1,66 @@
+name: "Confirm Live Workshop / Direct Assistance (FIRST 'Assisted')"
+description: "For teams that attended an IMC 4191 virtual onboarding workshop or direct setup session to record mutual FIRST Assisted confirmation."
+title: "[Workshop Assisted] FRC Team "
+labels: ["workshop-confirmation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Official *FIRST* Impact Award Mutual Confirmation (`Assisted`)
+        Under official *FIRST* Impact Award Definitions, `Assisted` requires both:
+        1. Direct two-way communication (live workshop, video office hours, or interactive troubleshooting), and
+        2. Explicit mutual agreement from the assisted team confirming the assistance.
+
+        Zero student PII: include only your FRC team number, Workshop ID, participant count, and organizational feedback, with no student names or personal emails.
+
+  - type: input
+    id: workshop_id
+    attributes:
+      label: "Workshop or Direct-Assistance Session ID"
+      description: "Provided during the live session (for example, WS-2027-01)."
+      placeholder: "WS-2027-01"
+    validations:
+      required: true
+
+  - type: input
+    id: team_number
+    attributes:
+      label: "FRC Team Number"
+      placeholder: "5432"
+    validations:
+      required: true
+
+  - type: input
+    id: country
+    attributes:
+      label: "Country / Region"
+      placeholder: "Türkiye, USA, Canada"
+    validations:
+      required: true
+
+  - type: input
+    id: attendees_count
+    attributes:
+      label: "Number of Team Participants Who Attended (Count Only)"
+      description: "Whole number only (for example, 4). Do not list names."
+      placeholder: "4"
+    validations:
+      required: true
+
+  - type: textarea
+    id: assistance_summary
+    attributes:
+      label: "What Specific Setup or Workflow Did IMC 4191 Help With?"
+      placeholder: "Walked our PR leads through setting up the Sponsor Pipeline and Equipment Proposal Catalog."
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: mutual_agreement
+    attributes:
+      label: "Mutual Agreement & YPP / Zero-PII Check"
+      options:
+        - label: "Mutual Assistance Confirmation: Our team confirms that IMC 4191 directly assisted us during the session listed above and consents to recording this under the official FIRST 'Assisted' definition."
+          required: true
+        - label: "Zero Student PII: I confirm this submission contains no student names, personal emails, or private contact information."
+          required: true

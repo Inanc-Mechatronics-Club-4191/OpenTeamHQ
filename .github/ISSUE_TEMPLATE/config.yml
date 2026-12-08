@@ -1,0 +1,17 @@
+blank_issues_enabled: true
+contact_links:
+  - name: One-Prompt AI Install Instructions (INSTALL.md)
+    url: https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/blob/main/INSTALL.md
+    about: Paste one prompt into your AI tool to set up OpenTeamHQ locally with zero telemetry.
+  - name: Verified Adopting Teams (ADOPTERS.md)
+    url: https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/blob/main/ADOPTERS.md
+    about: Browse FRC teams using OpenTeamHQ across countries and seasons.
+  - name: Community Impact Wall (community/IMPACT_WALL.md)
+    url: https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/blob/main/community/IMPACT_WALL.md
+    about: View live verified community totals, Wall of Wins, workshops, and collaboration letter info.
+  - name: Opt Out or Remove Your Team Anytime
+    url: https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=remove-team-data.yml
+    about: Automatically remove your team from ADOPTERS.md, IMPACT_WALL.md, and impact-wins.json.
+  - name: Chief Delphi Community Support (Public and YPP-Safe)
+    url: https://www.chiefdelphi.com/
+    about: Ask public setup questions or share feedback with the wider FRC community.

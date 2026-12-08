@@ -1,0 +1,362 @@
+name: Process Impact Win Milestone
+
+# Validates opt-in "Share a Season Impact Win" GitHub Issues with strict
+# FIRST Impact Award guardrails:
+# - Strictly separates Cash, Grants, and In-Kind Fair Market Value (FMV)
+# - Stores original currency + FX provenance
+# - Prevents double-counting via milestone_id + is_season_cumulative flag
+# - Flags outliers (>$25,000 total or >$10,000 in-kind) for mentor sanity-check
+# - Enforces official FIRST Definitions: defaults strictly to
+#   "Provided Published Resources"; grants "Assisted" ONLY when linked to a
+#   documented workshop_id in community/workshops.json AND explicit mutual confirmation!
+# - Regenerates BOTH community/stats.json AND community/IMPACT_WALL.md!
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  process-impact-win:
+    if: contains(github.event.issue.labels.*.name, 'impact-win')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Parse, audit & record impact milestone
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          node --input-type=module <<'EOF'
+          import fs from "node:fs";
+
+          const body = process.env.ISSUE_BODY || "";
+          const issueNum = process.env.ISSUE_NUMBER;
+          const repo = process.env.GITHUB_REPOSITORY || "Inanc-Mechatronics-Club-4191/OpenTeamHQ";
+
+          function parseForm(md) {
+            const sections = {};
+            const parts = md.split(/^### /m).slice(1);
+            for (const part of parts) {
+              const nl = part.indexOf("\n");
+              if (nl === -1) continue;
+              const heading = part.slice(0, nl).trim();
+              const value = part.slice(nl + 1).trim();
+              sections[heading] = value === "_No response_" ? "" : value;
+            }
+            return sections;
+          }
+
+          function clean(str, maxLen = 280) {
+            return String(str || "").replace(/[\r\n|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, maxLen);
+          }
+
+          function parseAmount(str) {
+            const num = Number.parseFloat(String(str || "0").replace(/[^0-9.]/g, ""));
+            return Number.isFinite(num) && num >= 0 ? Math.round(num * 100) / 100 : 0;
+          }
+
+          function fmtUsd(n) {
+            return `$${Math.round(Number(n) || 0).toLocaleString("en-US")}`;
+          }
+
+          const form = parseForm(body);
+          const conf = form["Mentor Review, Privacy & FIRST Impact Verification (Unchecked by Default)"] || "";
+          const mentorReviewed = /\[x\]\s*Mentor \/ Team Lead Review/i.test(conf);
+          const directAssistConfirmed = /\[x\]\s*Optional Mutual Confirmation for FIRST 'Assisted' Status/i.test(conf);
+          const wantsLetter = /\[x\]\s*Optional Collaboration Letter Request/i.test(conf);
+
+          if (!mentorReviewed) {
+            fs.writeFileSync("/tmp/reply.md", "Mentor or team lead review required: review the figures with a mentor or team lead, ensure zero student PII or unassisted sponsors are included, and check the Mentor / Team Lead Review box.");
+            fs.writeFileSync("/tmp/status.txt", "invalid");
+            process.exit(0);
+          }
+
+          const visRaw = form["Visibility Mode"] || "";
+          const visibility = visRaw.startsWith("anonymous_aggregate") ? "anonymous_aggregate" : "public_credited";
+          const rawTeam = (form["FRC Team Number (Leave blank ONLY if anonymous_aggregate)"] || "").replace(/[^0-9]/g, "");
+          const teamNum = rawTeam ? Number.parseInt(rawTeam, 10) : null;
+
+          if (visibility === "public_credited" && (!teamNum || teamNum < 1 || teamNum > 99999)) {
+            fs.writeFileSync("/tmp/reply.md", "Team number required for Public Credited mode: enter a valid FRC team number (1 to 99999) or switch Visibility Mode to `anonymous_aggregate`.");
+            fs.writeFileSync("/tmp/status.txt", "invalid");
+            process.exit(0);
+          }
+
+          const seasonRaw = (form["FRC Season"] || "2027").replace(/[^0-9]/g, "").slice(0, 4);
+          const season = seasonRaw.length === 4 ? seasonRaw : "2027";
+          const country = clean(form["Country / Region"] || "Unspecified", 60);
+          const isCumulative = (form["Is This a Full-Season Cumulative Update or an Individual Milestone?"] || "").startsWith("true");
+          const attrRaw = form["Honest Attribution Level"] || "";
+          const attributionTier = attrRaw.startsWith("workflow_assisted") ? "workflow_assisted" : "direct_assist";
+
+          const cashUsd = parseAmount(form["New Cash Sponsorships Assisted (USD Equivalent)"]);
+          const grantsUsd = parseAmount(form["Competitive Grants Assisted (USD Equivalent)"]);
+          const inKindUsd = parseAmount(form["In-Kind Materials / Services Assisted — Fair Market Value (USD Equivalent)"]);
+          const totalUsd = Math.round((cashUsd + grantsUsd + inKindUsd) * 100) / 100;
+          const hoursSaved = Math.round(parseAmount(form["Estimated PR / Admin Hours Saved (Optional)"]));
+
+          const fxParts = clean(form["Original Currency & FX Provenance"] || "USD | 0 | 2027-01-01", 80).split("|").map(s => s.trim());
+          const originalCurrency = (fxParts[0] || "USD").toUpperCase().slice(0, 8);
+          const originalTotal = parseAmount(fxParts[1] || String(totalUsd));
+          const fxDate = /^\d{4}-\d{2}-\d{2}$/.test(fxParts[2] || "") ? fxParts[2] : new Date().toISOString().slice(0, 10);
+
+          const inKindCategories = String(form["In-Kind Material / Service Categories (Optional)"] || "")
+            .split(/[,;\n]+/)
+            .map(s => s.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_"))
+            .filter(Boolean)
+            .slice(0, 12);
+
+          const howHelped = clean(form["How OpenTeamHQ Assisted Your Students (1-3 Sentences)"], 400);
+          const workshopId = clean(form["Optional Direct-Assistance / Workshop ID (Only if You Attended an IMC 4191 Live Session)"], 40);
+
+          // Strict FIRST Impact Definitions check:
+          // Repo/Issue self-reports default strictly to "Provided Published Resources".
+          // "Assisted" is granted ONLY when linked to a documented workshop_id / direct-aid log
+          // in community/workshops.json AND direct_assistance_confirmed === true!
+          const workshops = JSON.parse(fs.readFileSync("community/workshops.json", "utf8"));
+          const documentedWorkshop = workshopId && (
+            (workshops.workshops || []).some(w => w.workshop_id === workshopId) ||
+            (workshops.direct_assistance_records || []).some(r => r.workshop_id === workshopId || r.record_id === workshopId)
+          );
+          const qualifiesAsAssisted = Boolean(documentedWorkshop && directAssistConfirmed);
+          const firstDefinitionTag = qualifiesAsAssisted
+            ? "Provided Published Resources + Assisted"
+            : "Provided Published Resources";
+
+          // Outlier sanity check (> $25,000 total or > $10,000 in-kind FMV)
+          const isOutlier = totalUsd > 25000 || inKindUsd > 10000;
+          const status = isOutlier ? "pending_mentor_review" : "recorded";
+
+          const winsPath = "community/impact-wins.json";
+          const wins = JSON.parse(fs.readFileSync(winsPath, "utf8"));
+          const today = new Date().toISOString().slice(0, 10);
+          const milestoneId = `${season}-${teamNum ? `frc${teamNum}` : "anon"}-issue${issueNum}`;
+
+          const record = {
+            milestone_id: milestoneId,
+            season,
+            team_number: visibility === "public_credited" ? teamNum : null,
+            visibility,
+            verification_level: visibility === "public_credited" ? "mentor_confirmed_public" : "anonymous_self_reported",
+            status,
+            is_season_cumulative: isCumulative,
+            country,
+            attribution_tier: attributionTier,
+            first_definition_tag: firstDefinitionTag,
+            workshop_id: qualifiesAsAssisted ? workshopId : null,
+            direct_assistance_confirmed: qualifiesAsAssisted,
+            cash_sponsorships_usd: cashUsd,
+            grants_usd: grantsUsd,
+            in_kind_fmv_usd: inKindUsd,
+            original_currency: originalCurrency,
+            original_total: originalTotal,
+            fx_date: fxDate,
+            in_kind_categories: inKindCategories,
+            estimated_hours_saved: hoursSaved,
+            how_hq_helped: howHelped,
+            collaboration_letter_requested: wantsLetter,
+            evidence_ref: `github_issue_${issueNum}`,
+            confirmed_at: today
+          };
+
+          const existingIdx = wins.milestones.findIndex(m => m.milestone_id === milestoneId);
+          if (existingIdx >= 0) {
+            wins.milestones[existingIdx] = record;
+          } else {
+            wins.milestones.push(record);
+          }
+          wins.updated_at = today;
+          fs.writeFileSync(winsPath, JSON.stringify(wins, null, 2) + "\n", "utf8");
+
+          // Recalculate community/stats.json with anti-double-counting
+          const approved = wins.milestones.filter(m => m.status === "recorded");
+          const byTeamSeason = new Map();
+          const activeRows = [];
+
+          for (const m of approved) {
+            if (m.team_number) {
+              const key = `${m.season}:${m.team_number}`;
+              if (!byTeamSeason.has(key)) byTeamSeason.set(key, []);
+              byTeamSeason.get(key).push(m);
+            } else {
+              activeRows.push(m);
+            }
+          }
+
+          for (const rows of byTeamSeason.values()) {
+            const cumulatives = rows.filter(r => r.is_season_cumulative);
+            if (cumulatives.length > 0) {
+              activeRows.push(cumulatives[cumulatives.length - 1]);
+            } else {
+              activeRows.push(...rows);
+            }
+          }
+
+          let cashSum = 0;
+          let grantsSum = 0;
+          let inKindSum = 0;
+          let hoursSum = 0;
+          let verifiedCount = 0;
+          let anonCount = 0;
+          let anonUsdSum = 0;
+
+          for (const r of activeRows) {
+            hoursSum += Number(r.estimated_hours_saved) || 0;
+            if (r.visibility === "anonymous_aggregate") {
+              anonCount++;
+              anonUsdSum += (Number(r.cash_sponsorships_usd) || 0) + (Number(r.grants_usd) || 0) + (Number(r.in_kind_fmv_usd) || 0);
+            } else {
+              verifiedCount++;
+              cashSum += Number(r.cash_sponsorships_usd) || 0;
+              grantsSum += Number(r.grants_usd) || 0;
+              inKindSum += Number(r.in_kind_fmv_usd) || 0;
+            }
+          }
+
+          const verifiedTotal = Math.round((cashSum + grantsSum + inKindSum) * 100) / 100;
+          const stats = JSON.parse(fs.readFileSync("community/stats.json", "utf8"));
+          stats.updated_at = today;
+          stats.milestones_verified_count = verifiedCount;
+          stats.milestones_anonymous_count = anonCount;
+          stats.verified_cash_sponsorships_usd = Math.round(cashSum * 100) / 100;
+          stats.verified_grants_usd = Math.round(grantsSum * 100) / 100;
+          stats.verified_in_kind_fmv_usd = Math.round(inKindSum * 100) / 100;
+          stats.verified_total_catalyzed_usd = verifiedTotal;
+          stats.estimated_hours_saved_total = hoursSum;
+          stats.badges.catalyzed.message = verifiedTotal > 0
+            ? `$${verifiedTotal.toLocaleString("en-US")} verified`
+            : "$0 (Launch Day)";
+          fs.writeFileSync("community/stats.json", JSON.stringify(stats, null, 2) + "\n", "utf8");
+
+          // Regenerate community/IMPACT_WALL.md
+          if (fs.existsSync("community/IMPACT_WALL.md")) {
+            let wall = fs.readFileSync("community/IMPACT_WALL.md", "utf8");
+            const kpiTable = [
+              "| Metric | Value | Notes |",
+              "| :--- | :---: | :--- |",
+              `| Verified Adopting Teams | **${stats.adopting_teams_total}** | ${stats.adopting_teams_external} external plus IMC 4191 maintainer (\`ADOPTERS.md\`) |`,
+              `| Countries Represented | **${stats.countries_count}** | ${(stats.countries || []).join(", ") || "Türkiye"} |`,
+              `| Estimated Active Users | **${stats.estimated_users_min} to ${stats.estimated_users_max}** | Sum of self-reported team size buckets (zero PII) |`,
+              `| Directly Assisted Teams (*FIRST* \`Assisted\`) | **${stats.directly_assisted_teams || 0}** | Requires logged YPP workshop or direct aid plus mutual confirmation |`,
+              `| Live YPP Workshops Hosted | **${stats.workshops_hosted || 0}** | Seasonal 45-minute virtual sessions (2+ screened mentors) |`,
+              `| Verified Cash Sponsorships Assisted | **${fmtUsd(stats.verified_cash_sponsorships_usd)}** | Mentor-confirmed, excluding unassisted legacy sponsors |`,
+              `| Verified Grants Assisted | **${fmtUsd(stats.verified_grants_usd)}** | Competitive grants assisted via OpenTeamHQ workflows |`,
+              `| Verified In-Kind Materials and Services (FMV) | **${fmtUsd(stats.verified_in_kind_fmv_usd)}** | Retail Fair Market Value, never mixed into cash |`,
+              `| Combined Verified Wins Reported | **${fmtUsd(stats.verified_total_catalyzed_usd)}** | Updated: ${today} |`
+            ].join("\n");
+
+            const publicActive = activeRows.filter(r => r.visibility !== "anonymous_aggregate");
+            let winsSection = "";
+            if (publicActive.length === 0) {
+              winsSection = "*No external verified milestones recorded yet (Launch Day baseline). Track sponsorships, grants, and in-kind materials locally with `sponsor-impact-ledger`, then optionally run `/share-impact-win` or open the [Share a Season Impact Win](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=report-impact-win.yml) issue form to appear here and request a reciprocal International FIRST Collaboration Letter.*";
+            } else {
+              const winLines = [
+                "| Season | Team | Country | FIRST Definition | Cash (USD) | Grants (USD) | In-Kind FMV (USD) | FX Provenance | How OpenTeamHQ Helped |",
+                "| :---: | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |"
+              ];
+              for (const m of publicActive.slice().reverse()) {
+                const label = m.team_number ? `FRC ${m.team_number}` : `Verified Confidential (${m.team_hash_ref || "PRIV"})`;
+                winLines.push(
+                  `| ${m.season} | **${label}** | ${clean(m.country, 40)} | \`${m.first_definition_tag}\` | ${fmtUsd(m.cash_sponsorships_usd)} | ${fmtUsd(m.grants_usd)} | ${fmtUsd(m.in_kind_fmv_usd)} | ${m.original_currency} ${m.original_total} (${m.fx_date}) | ${clean(m.how_hq_helped, 180)} |`
+                );
+              }
+              if (anonCount > 0) {
+                winLines.push("", `*Separate unverified anonymous submissions (excluded from verified headline totals above): ${anonCount} submission(s) totaling ${fmtUsd(anonUsdSum)} USD.*`);
+              }
+              winsSection = winLines.join("\n");
+            }
+
+            const wsList = workshops.workshops || [];
+            const wsSection = wsList.length === 0
+              ? "*Upcoming 45-minute seasonal virtual workshops (October Off-Season PR Launch, January Kickoff Setup, and February Pre-Regional Impact Prep) are announced on Chief Delphi and GitHub Discussions. Every live session maintains two-deep YPP-screened adult mentorship and stores zero minor PII.*"
+              : [
+                  "| Workshop ID | Title | Date | Attending Teams | YPP-Screened Mentors |",
+                  "| :--- | :--- | :---: | :---: | :---: |",
+                  ...wsList.map(w => `| \`${w.workshop_id}\` | ${clean(w.title, 80)} | ${w.date || "-"} | ${(w.attending_teams || []).length} | ${w.mentors_present_count || 2} |`)
+                ].join("\n");
+
+            wall = wall.replace(
+              /<!-- IMPACT_KPI_START -->[\s\S]*?<!-- IMPACT_KPI_END -->/,
+              `<!-- IMPACT_KPI_START -->\n${kpiTable}\n<!-- IMPACT_KPI_END -->`
+            );
+            wall = wall.replace(
+              /<!-- WINS_TABLE_START -->[\s\S]*?<!-- WINS_TABLE_END -->/,
+              `<!-- WINS_TABLE_START -->\n${winsSection}\n<!-- WINS_TABLE_END -->`
+            );
+            wall = wall.replace(
+              /<!-- WORKSHOPS_START -->[\s\S]*?<!-- WORKSHOPS_END -->/,
+              `<!-- WORKSHOPS_START -->\n${wsSection}\n<!-- WORKSHOPS_END -->`
+            );
+            fs.writeFileSync("community/IMPACT_WALL.md", wall, "utf8");
+          }
+
+          const lines = [
+            isOutlier
+              ? `Recorded for mentor sanity-check (\`${milestoneId}\`). Because this milestone exceeds the automated review threshold ($25,000 total or $10,000 in-kind FMV), an IMC 4191 mentor will review it before adding it to headline totals.`
+              : `Recorded milestone \`${milestoneId}\` on \`community/IMPACT_WALL.md\`. Full fundraising credit belongs 100% to your students.`,
+            "",
+            `- FIRST Definition Tag: \`${firstDefinitionTag}\`${workshopId && !qualifiesAsAssisted ? " (Note: `Assisted` requires a matching Workshop ID in `community/workshops.json` plus explicit mutual confirmation)" : ""}`,
+            `- Cash Sponsorships: $${cashUsd.toLocaleString("en-US")} USD`,
+            `- Grants: $${grantsUsd.toLocaleString("en-US")} USD`,
+            `- In-Kind Materials / Services (FMV): $${inKindUsd.toLocaleString("en-US")} USD`,
+            `- FX Provenance: ${originalCurrency} ${originalTotal} (${fxDate})`,
+            "",
+            wantsLetter
+              ? `Reciprocal International FIRST Collaboration Letter: use [\`community/COLLABORATION_LETTER_TEMPLATE.md\`](https://github.com/${repo}/blob/main/community/COLLABORATION_LETTER_TEMPLATE.md) with Reference ID \`OTQ-COOP-${season}-${teamNum || "ANON"}-${issueNum}\`, or reply on this issue for a signed copy.`
+              : `Need a reciprocal International FIRST Collaboration Letter for your Impact binder? See [\`community/COLLABORATION_LETTER_TEMPLATE.md\`](https://github.com/${repo}/blob/main/community/COLLABORATION_LETTER_TEMPLATE.md).`
+          ];
+
+          fs.writeFileSync("/tmp/reply.md", lines.join("\n"));
+          fs.writeFileSync("/tmp/status.txt", isOutlier ? "outlier" : "ok");
+          EOF
+
+      - name: Commit updated impact ledger & wall
+        run: |
+          if [ "$(cat /tmp/status.txt)" != "invalid" ] && [ -n "$(git status --porcelain community/impact-wins.json community/stats.json community/IMPACT_WALL.md)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add community/impact-wins.json community/stats.json community/IMPACT_WALL.md
+            git commit -m "feat(community): record impact milestone from issue #${{ github.event.issue.number }}"
+            git push
+          fi
+
+      - name: Reply to issue & apply labels
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("node:fs");
+            const body = fs.readFileSync("/tmp/reply.md", "utf8");
+            const status = fs.readFileSync("/tmp/status.txt", "utf8").trim();
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body
+            });
+            if (status === "outlier") {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                labels: ["needs-mentor-review"]
+              });
+            } else if (status === "ok") {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                state: "closed"
+              });
+            }

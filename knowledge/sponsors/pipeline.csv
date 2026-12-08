@@ -1,0 +1,2 @@
+sponsor_id,organization,category,stage,do_not_contact,warm_angle,owner_role,last_contact_date,next_action_date,next_action,source_ref,notes
+SP-001,Example Local Machining Co,in_kind_cnc,prospect,false,Located 10 min from school; manufactures aluminum brackets,PR Lead,,2026-01-15,Draft 150-word intro email requesting 6061 aluminum offcuts,knowledge/sponsors/tiers.md,"Strict stage values: prospect | drafted | sent | form_receipt | bounced | replied | meeting | pledged | delivered | thanked | declined | dormant"

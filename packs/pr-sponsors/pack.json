@@ -1,0 +1,23 @@
+{
+  "id": "pr-sponsors",
+  "name": "PR, Sponsorships & Brand",
+  "version": "1.0.0",
+  "description": "Flagship FRC PR & fundraising pack: sponsor pipeline state machine, authentic student-voiced outreach drafts with mentor gates, sponsor deliverables, brand/social guidelines, local Business Plan & Impact ledger, and optional opt-in win sharing.",
+  "required": false,
+  "default_enabled": true,
+  "flagship": true,
+  "skills": [
+    "sponsor-pipeline",
+    "sponsor-outreach-drafts",
+    "sponsor-deliverables",
+    "brand-and-social",
+    "sponsor-impact-ledger",
+    "share-impact-win"
+  ],
+  "knowledge_paths": [
+    "knowledge/sponsors/pipeline.csv",
+    "knowledge/sponsors/impact-ledger.csv",
+    "knowledge/sponsors/tiers.md",
+    "knowledge/team-profile.md"
+  ]
+}

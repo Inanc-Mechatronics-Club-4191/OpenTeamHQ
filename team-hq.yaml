@@ -1,0 +1,68 @@
+# OpenTeamHQ — Single Team Configuration Manifest
+# Edit this file or run `npm run setup`, then run `npm run build`.
+
+schema_version: 1
+
+team:
+  number: "0000"
+  name: "Your Team Name"
+  location: "City, Country"
+  ops_language: "en"
+  team_language: "en"
+  shared_workstation_attribution: true
+
+upstream:
+  repo: "Inanc-Mechatronics-Club-4191/OpenTeamHQ"
+
+ai:
+  harnesses:
+    - vscode-copilot
+    - antigravity
+    - web-chat
+  model_tier: "frontier"
+
+packs:
+  core: true
+  pr-sponsors: true
+  impact-outreach: true
+  cad-mechanical: true
+  inventory-procurement: true
+  strategy-scouting: true
+  software-controls: true
+
+addons:
+  equipment-catalog: true
+  sponsor-a-part: false
+
+adapters:
+  knowledge:
+    provider: "git-markdown"
+    mode: "B"
+  drive:
+    provider: "google-drive"
+    mode: "C"
+  email:
+    provider: "gmail"
+    mode: "C"
+    policy: "draft-only"
+  chat:
+    provider: "discord"
+    mode: "C"
+  tasks:
+    provider: "markdown-open-loops"
+    mode: "C"
+  cad:
+    provider: "onshape"
+    mode: "C"
+  inventory:
+    provider: "csv-in-git"
+    mode: "B"
+  frc_data:
+    provider: "tba-statbotics"
+    mode: "B"
+
+mcp_presets: []
+
+# Local-only transparent reminder to optionally share OpenTeamHQ-assisted wins.
+# ZERO data is ever sent automatically. Set to false to turn off reminders.
+impact_reminders: true

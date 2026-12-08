@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workshop Equipment Catalog | OpenTeamHQ</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Skip to equipment catalog</a>
+
+  <header class="topbar no-print">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <span class="team-code" id="brandBadge">0000</span>
+        <div class="brand-meta">
+          <span class="brand-name" id="brandName">Workshop Equipment Catalog</span>
+          <span class="brand-sub" id="appSubtitle">Non-consumable shop tools and sponsor proposals</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Catalog views">
+        <button type="button" id="tabCatalogBtn" class="nav-tab is-active" role="tab" aria-selected="true" aria-controls="catalogView">
+          <span>Catalog</span>
+          <span id="tabCatalogBadge" class="count-tag">0</span>
+        </button>
+        <button type="button" id="tabProposalBtn" class="nav-tab" role="tab" aria-selected="false" aria-controls="proposalView">
+          <span>Sponsor Proposal</span>
+          <span id="tabProposalBadge" class="count-tag secondary">0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="ask-readout" title="Total estimated value of items marked Need">
+          <span class="ask-label">Sponsor ask</span>
+          <strong id="headerNeedTotal" class="mono">$0</strong>
+        </div>
+
+        <div class="currency-controls" role="group" aria-label="Display currency">
+          <button type="button" class="cur-btn is-active" data-currency="USD" aria-pressed="true">USD</button>
+          <button type="button" class="cur-btn" data-currency="EUR" aria-pressed="false">EUR</button>
+          <button type="button" class="cur-btn" data-currency="TRY" aria-pressed="false">TRY</button>
+          <button type="button" class="cur-btn" data-currency="CAD" aria-pressed="false">CAD</button>
+          <button type="button" id="fxToggleBtn" class="btn btn-quiet btn-compact" aria-expanded="false" aria-controls="fxPanel">FX</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="fxPanel" class="fx-panel" hidden>
+      <div class="wrap fx-inner">
+        <span class="fx-title">Exchange rates per 1 USD</span>
+        <div class="fx-fields">
+          <label for="rateEurInput">EUR
+            <input type="number" id="rateEurInput" min="0.01" step="0.01" inputmode="decimal">
+          </label>
+          <label for="rateTryInput">TRY
+            <input type="number" id="rateTryInput" min="0.01" step="0.1" inputmode="decimal">
+          </label>
+          <label for="rateCadInput">CAD
+            <input type="number" id="rateCadInput" min="0.01" step="0.01" inputmode="decimal">
+          </label>
+        </div>
+        <div class="fx-actions">
+          <button type="button" id="fxResetBtn" class="btn btn-quiet btn-compact">Reset</button>
+          <button type="button" id="fxCloseBtn" class="btn btn-primary btn-compact">Done</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Print-only formal sponsor proposal header -->
+  <section class="print-header only-print" aria-hidden="true">
+    <div class="print-header-top">
+      <div>
+        <div class="print-team-tag" id="printTeamTag">FRC TEAM 0000</div>
+        <h1 id="printDocTitle">Robotics Workshop Equipment Proposal</h1>
+      </div>
+      <div class="print-meta">
+        <div><strong>Date:</strong> <span id="printDateValue"></span></div>
+        <div><strong>Currency:</strong> <span id="printCurrencyValue">USD</span></div>
+        <div><strong>Contact:</strong> <span id="printContactValue"></span></div>
+      </div>
+    </div>
+    <p class="print-intro" id="printIntro"></p>
+  </section>
+
+  <main id="mainContent" class="wrap main-content">
+    <section class="page-intro no-print">
+      <h1 id="appTitle">Workshop Equipment Catalog</h1>
+      <p class="intro-copy">Mark which shop tools your team owns, flag what you need from sponsors, and print a clean itemized PDF proposal. Everything stays local in your browser.</p>
+      <p class="meta-line">Offline static app &middot; USD, EUR, TRY, CAD &middot; Zero tracking</p>
+    </section>
+
+    <div id="offlineNotice" class="status-note no-print" role="status" hidden>
+      Showing the built-in sample catalog because this file was opened directly from disk. Edit <code>config.js</code> or load a custom file using <strong>Restore JSON</strong> on the Sponsor Proposal tab.
+    </div>
+
+    <!-- VIEW 1: CATALOG -->
+    <section id="catalogView" role="tabpanel" aria-labelledby="tabCatalogBtn">
+      <search class="filters-panel no-print" aria-label="Filter equipment catalog">
+        <div class="filter-grid">
+          <div class="field field-search">
+            <label for="searchInput">Search tools</label>
+            <input type="search" id="searchInput" placeholder="Tool name, spec, vendor, or model (press /)">
+          </div>
+
+          <div class="field">
+            <label for="categoryFilter">Category</label>
+            <select id="categoryFilter"></select>
+          </div>
+
+          <div class="field">
+            <label for="statusFilter">Status</label>
+            <select id="statusFilter">
+              <option value="all">All statuses</option>
+              <option value="unreviewed">Unreviewed</option>
+              <option value="have">Have (owned)</option>
+              <option value="need">Need (sponsor)</option>
+              <option value="skip">Skip</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="priorityFilter">Priority</label>
+            <select id="priorityFilter">
+              <option value="all">All priorities</option>
+              <option value="essential">Essential</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="dream">Dream</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="sortSelect">Sort by</label>
+            <select id="sortSelect">
+              <option value="category">Category</option>
+              <option value="priority">Priority</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+              <option value="name">Name (A to Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="quick-group" role="group" aria-label="Quick filters">
+            <button type="button" class="chip-btn is-active" data-quick="all" aria-pressed="true">All items</button>
+            <button type="button" class="chip-btn" data-quick="need" aria-pressed="false">Sponsor need list</button>
+            <button type="button" class="chip-btn" data-quick="essential" aria-pressed="false">Essentials only</button>
+          </div>
+
+          <div class="action-group">
+            <button type="button" id="bulkEssentialNeedBtn" class="btn btn-quiet">Mark essentials as Need</button>
+            <button type="button" id="resetFiltersBtn" class="btn btn-quiet">Reset filters</button>
+            <div class="view-switch" role="group" aria-label="Layout view">
+              <button type="button" id="viewGridBtn" class="switch-btn is-active" aria-pressed="true">Grid</button>
+              <button type="button" id="viewTableBtn" class="switch-btn" aria-pressed="false">Table</button>
+            </div>
+          </div>
+        </div>
+      </search>
+
+      <div id="catalogGrid" class="catalog-grid"></div>
+
+      <div id="catalogTableWrap" class="table-wrap" hidden>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Tool and specs</th>
+              <th scope="col">Vendor and model</th>
+              <th scope="col">Priority</th>
+              <th scope="col" class="num">Unit</th>
+              <th scope="col" class="num">Qty</th>
+              <th scope="col" class="num">Line total</th>
+              <th scope="col" class="no-print">Triage</th>
+            </tr>
+          </thead>
+          <tbody id="catalogTableBody"></tbody>
+        </table>
+      </div>
+
+      <div id="emptyState" class="empty-state" hidden>
+        <h2>No matching equipment</h2>
+        <p>Clear your search query or reset the active filters to see the full list.</p>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SPONSOR PROPOSAL -->
+    <section id="proposalView" role="tabpanel" aria-labelledby="tabProposalBtn" hidden>
+      <div class="proposal-header no-print">
+        <div>
+          <h2>Sponsor Equipment Proposal</h2>
+          <p class="muted">Review every item marked Need, check the total against a target budget, export CSV for spreadsheets, or save a clean PDF packet.</p>
+        </div>
+        <div class="proposal-actions">
+          <button type="button" id="printPdfBtn" class="btn btn-primary">Print / Save PDF</button>
+          <button type="button" id="exportCsvBtn" class="btn btn-secondary">Export CSV</button>
+          <button type="button" id="exportJsonBtn" class="btn btn-quiet">Backup JSON</button>
+          <label class="btn btn-quiet file-label">
+            Restore JSON
+            <input type="file" id="importJsonInput" accept="application/json" hidden>
+          </label>
+        </div>
+      </div>
+
+      <div class="summary-strip">
+        <div class="summary-item">
+          <span class="summary-label">Catalog items</span>
+          <strong id="kpiTotal" class="summary-value mono">0</strong>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Owned (Have)</span>
+          <strong id="kpiHave" class="summary-value mono">0</strong>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Requested (Need)</span>
+          <strong id="kpiNeed" class="summary-value mono">0</strong>
+        </div>
+        <div class="summary-item accent">
+          <span class="summary-label">Proposal total</span>
+          <strong id="kpiSponsorTotal" class="summary-value mono">$0</strong>
+        </div>
+      </div>
+
+      <div class="budget-section no-print">
+        <div class="budget-row">
+          <div class="budget-input-group">
+            <label for="budgetCapInput">Target sponsor budget cap (<span id="budgetCurrencyLabel">USD</span>)</label>
+            <input type="number" id="budgetCapInput" min="0" step="100" value="3000" inputmode="numeric">
+          </div>
+          <span id="budgetStatusText" class="budget-status"></span>
+        </div>
+        <div class="budget-track" aria-hidden="true">
+          <div id="budgetBarFill" class="budget-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table proposal-table">
+          <thead>
+            <tr>
+              <th scope="col">Category</th>
+              <th scope="col">Equipment and purpose</th>
+              <th scope="col">Vendor and model</th>
+              <th scope="col" class="num">Qty</th>
+              <th scope="col" class="num">Unit price</th>
+              <th scope="col" class="num">Line total</th>
+            </tr>
+          </thead>
+          <tbody id="proposalTableBody"></tbody>
+          <tfoot>
+            <tr class="grand-total-row">
+              <td colspan="5"><strong>Total requested equipment value</strong></td>
+              <td class="num"><strong id="proposalGrandTotal" class="mono">$0</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div id="proposalEmpty" class="empty-state" hidden>
+        <h2>Your Sponsor Proposal is empty</h2>
+        <p>Open the Catalog tab and mark items as Need to build an itemized equipment proposal.</p>
+      </div>
+
+      <footer class="print-footer only-print" aria-hidden="true">
+        <p id="printFooterNote"></p>
+      </footer>
+    </section>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="wrap footer-inner">
+      <span>OpenTeamHQ, by IMC 4191 (MIT License). Local browser storage only; zero telemetry.</span>
+      <span><em>FIRST</em>&reg; and <em>FRC</em>&reg; are registered trademarks of <em>FIRST</em>&reg;, which does not sponsor or endorse this tool.</span>
+    </div>
+  </footer>
+</body>
+</html>

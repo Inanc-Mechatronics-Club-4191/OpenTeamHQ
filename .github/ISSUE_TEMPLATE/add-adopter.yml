@@ -1,0 +1,106 @@
+name: "Add Our Team to OpenTeamHQ Adopters"
+description: "100% opt-in. Register your FRC team on ADOPTERS.md and community/IMPACT_WALL.md and claim your README shield badge."
+title: "[Adopter] FRC Team "
+labels: ["adopter-registration"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### 100% Opt-In, Team-Entity Data Only (Zero Student PII)
+        Thank you for helping IMC 4191 measure OpenTeamHQ adoption accurately.
+        - Do not include student names, personal emails, or phone numbers.
+        - Submitting this issue publishes the team-level fields below on `ADOPTERS.md` and `community/IMPACT_WALL.md`.
+        - The GitHub Action checks your team number against `community/teams-index.json` (or public Statbotics records) and replies with your custom team README badge.
+
+  - type: input
+    id: team_number
+    attributes:
+      label: "FRC Team Number"
+      description: "Digits only (for example, 4191). Do not use 0000."
+      placeholder: "5432"
+    validations:
+      required: true
+
+  - type: input
+    id: team_nickname
+    attributes:
+      label: "Team Name / Nickname (Optional)"
+      description: "Leave blank to auto-fill from public FRC, TBA, or Statbotics records."
+      placeholder: "Example Robotics"
+    validations:
+      required: false
+
+  - type: input
+    id: season
+    attributes:
+      label: "Active FRC Season"
+      description: "4-digit competition year."
+      value: "2027"
+    validations:
+      required: true
+
+  - type: input
+    id: country
+    attributes:
+      label: "Country (and State/Province, Optional)"
+      description: "Used for the country summary on community/IMPACT_WALL.md (auto-filled when team number is verified)."
+      placeholder: "Canada"
+    validations:
+      required: false
+
+  - type: input
+    id: packs_selected
+    attributes:
+      label: "Subteam Packs Selected"
+      description: "Comma-separated list from: core, pr-sponsors, impact-outreach, cad-mechanical, inventory-procurement, strategy-scouting, software-controls"
+      placeholder: "core, pr-sponsors, impact-outreach"
+    validations:
+      required: true
+
+  - type: input
+    id: harnesses
+    attributes:
+      label: "AI Tool(s) Used (Optional, auto-filled by installer)"
+      description: "Comma-separated (for example: vscode-copilot, antigravity, codex, cursor, web-chat, opencode)"
+      placeholder: "vscode-copilot, antigravity"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: user_count_bucket
+    attributes:
+      label: "Approximate Active Users on Your Team HQ"
+      description: "Used only for anonymous aggregate reach estimates, never individual names."
+      options:
+        - "1-5"
+        - "6-15"
+        - "16-30"
+        - "30+"
+    validations:
+      required: true
+
+  - type: input
+    id: team_url
+    attributes:
+      label: "Public Team Website, GitHub Org, or TBA Link (Optional)"
+      description: "Must be a public organizational link (no personal profiles)."
+      placeholder: "https://www.thebluealliance.com/team/5432"
+    validations:
+      required: false
+
+  - type: textarea
+    id: quote
+    attributes:
+      label: "Optional 1-Sentence Note on How Your Team Uses OpenTeamHQ"
+      description: "Zero student names or private sponsor info."
+      placeholder: "Using the PR and Sponsors pack to organize local machine shop outreach and rookie handoffs."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: "Public Listing & Zero-PII Confirmation (Opt-In)"
+      options:
+        - label: "I confirm this submission contains ONLY organizational team-level info (zero student names or personal emails) and our team opts in to be listed publicly on ADOPTERS.md and community/IMPACT_WALL.md."
+          required: true

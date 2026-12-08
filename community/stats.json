@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-08",
+  "adopting_teams_total": 1,
+  "adopting_teams_external": 0,
+  "countries_count": 1,
+  "countries": ["Türkiye"],
+  "estimated_users_min": 16,
+  "estimated_users_max": 30,
+  "directly_assisted_teams": 0,
+  "workshops_hosted": 0,
+  "milestones_verified_count": 0,
+  "milestones_anonymous_count": 0,
+  "verified_cash_sponsorships_usd": 0,
+  "verified_grants_usd": 0,
+  "verified_in_kind_fmv_usd": 0,
+  "verified_total_catalyzed_usd": 0,
+  "estimated_hours_saved_total": 0,
+  "badges": {
+    "teams": {
+      "schemaVersion": 1,
+      "label": "OpenTeamHQ Teams",
+      "message": "1 verified",
+      "color": "3B82F6"
+    },
+    "countries": {
+      "schemaVersion": 1,
+      "label": "Countries",
+      "message": "1",
+      "color": "8B5CF6"
+    },
+    "catalyzed": {
+      "schemaVersion": 1,
+      "label": "Community Wins Reported",
+      "message": "$0 (Launch Day)",
+      "color": "16A34A"
+    }
+  }
+}

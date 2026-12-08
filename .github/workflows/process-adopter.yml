@@ -1,0 +1,354 @@
+name: Process Adopter Registration
+
+# Validates opt-in "Add Our Team to OpenTeamHQ Adopters" GitHub Issues,
+# deduplicates by team_number + active_seasons, updates community/adopters.json,
+# ADOPTERS.md, community/stats.json, and community/IMPACT_WALL.md, then replies
+# with a custom README badge.
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  process-adopter:
+    if: contains(github.event.issue.labels.*.name, 'adopter-registration')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Parse, validate & update adopters registry
+        id: process
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          node --input-type=module <<'EOF'
+          import fs from "node:fs";
+
+          const body = process.env.ISSUE_BODY || "";
+          const issueNum = process.env.ISSUE_NUMBER;
+          const repo = process.env.GITHUB_REPOSITORY || "Inanc-Mechatronics-Club-4191/OpenTeamHQ";
+
+          function parseForm(md) {
+            const sections = {};
+            const parts = md.split(/^### /m).slice(1);
+            for (const part of parts) {
+              const nl = part.indexOf("\n");
+              if (nl === -1) continue;
+              const heading = part.slice(0, nl).trim();
+              const value = part.slice(nl + 1).trim();
+              sections[heading] = value === "_No response_" ? "" : value;
+            }
+            return sections;
+          }
+
+          function cleanInline(str, maxLen = 180) {
+            return String(str || "")
+              .replace(/[\r\n|]+/g, " ")
+              .replace(/\s+/g, " ")
+              .trim()
+              .slice(0, maxLen);
+          }
+
+          function parseList(str) {
+            return String(str || "")
+              .split(/[,;\n]+/)
+              .map(s => s.trim().toLowerCase())
+              .filter(Boolean);
+          }
+
+          function fmtUsd(n) {
+            return `$${Math.round(Number(n) || 0).toLocaleString("en-US")}`;
+          }
+
+          const form = parseForm(body);
+          const consentText = form["Public Listing & Zero-PII Confirmation (Opt-In)"] || "";
+          const hasConsent = /\[x\]/i.test(consentText);
+
+          if (!hasConsent) {
+            fs.writeFileSync("/tmp/reply.md", "Action required: please check the opt-in Public Listing & Zero-PII Confirmation box in the issue description so we can add your team to `ADOPTERS.md` and `community/IMPACT_WALL.md`.");
+            fs.writeFileSync("/tmp/status.txt", "invalid");
+            process.exit(0);
+          }
+
+          const rawTeam = (form["FRC Team Number"] || "").replace(/[^0-9]/g, "");
+          const teamNum = Number.parseInt(rawTeam, 10);
+          if (!Number.isInteger(teamNum) || teamNum < 1 || teamNum > 99999) {
+            fs.writeFileSync("/tmp/reply.md", "Invalid team number: please enter a valid FRC team number (digits 1 to 99999, excluding preview `0000`) and edit the issue.");
+            fs.writeFileSync("/tmp/status.txt", "invalid");
+            process.exit(0);
+          }
+
+          const seasonRaw = (form["Active FRC Season"] || "2027").replace(/[^0-9]/g, "").slice(0, 4);
+          const season = seasonRaw.length === 4 ? seasonRaw : "2027";
+          const bucket = cleanInline(form["Approximate Active Users on Your Team HQ"] || "6-15", 16);
+          const validBuckets = new Set(["1-5", "6-15", "16-30", "30+"]);
+          const userBucket = validBuckets.has(bucket) ? bucket : "6-15";
+
+          const allowedPacks = new Set([
+            "core", "pr-sponsors", "impact-outreach", "cad-mechanical",
+            "inventory-procurement", "strategy-scouting", "software-controls"
+          ]);
+          const packs = Array.from(new Set([
+            "core",
+            ...parseList(form["Subteam Packs Selected"]).filter(p => allowedPacks.has(p))
+          ]));
+          const toolsRaw =
+            form["AI Tool(s) Used (Optional, auto-filled by installer)"] ||
+            form["AI Harness(es) Used (Optional)"] ||
+            "";
+          const harnesses = Array.from(new Set(parseList(toolsRaw).slice(0, 8)));
+
+          // Validate against local community/teams-index.json first, then Statbotics v3 keyless fallback.
+          // Prefer canonical TBA/Statbotics country & state_prov to keep country counts clean.
+          let nickname = cleanInline(form["Team Name / Nickname (Optional)"], 80);
+          let countryInput = cleanInline(form["Country (and State/Province, Optional)"], 60);
+          const fallbackCountry = countryInput
+            ? cleanInline(countryInput.split(",").pop().replace(/\([^)]*\)/g, ""), 50)
+            : "";
+          let city = "";
+          let stateProv = "";
+          let country = "";
+          let tbaVerified = false;
+
+          if (fs.existsSync("community/teams-index.json")) {
+            const idx = JSON.parse(fs.readFileSync("community/teams-index.json", "utf8"));
+            const row = idx.teams?.[String(teamNum)];
+            if (Array.isArray(row)) {
+              tbaVerified = true;
+              if (!nickname) nickname = row[0] || `FRC Team ${teamNum}`;
+              city = row[1] || "";
+              stateProv = row[2] || "";
+              country = cleanInline(row[3] || "", 50);
+            }
+          }
+
+          if (!tbaVerified) {
+            try {
+              const res = await fetch(`https://api.statbotics.io/v3/team/${teamNum}`, {
+                headers: { "Accept": "application/json", "User-Agent": "OpenTeamHQ-Registry/1.0" }
+              });
+              if (res.ok) {
+                const sb = await res.json();
+                if (sb && sb.team === teamNum) {
+                  tbaVerified = true;
+                  if (!nickname) nickname = cleanInline(sb.name || `FRC Team ${teamNum}`, 80);
+                  stateProv = cleanInline(sb.state || "", 40);
+                  country = cleanInline(sb.country || "", 50);
+                }
+              }
+            } catch {
+              // Keep offline graceful fallback.
+            }
+          }
+
+          if (!nickname) nickname = `FRC Team ${teamNum}`;
+          if (!country) country = fallbackCountry || "Unspecified";
+
+          let teamUrl = cleanInline(form["Public Team Website, GitHub Org, or TBA Link (Optional)"], 160);
+          if (teamUrl && !/^https?:\/\//i.test(teamUrl)) {
+            teamUrl = "";
+          }
+          if (!teamUrl) {
+            teamUrl = `https://www.thebluealliance.com/team/${teamNum}`;
+          }
+
+          const quote = cleanInline(form["Optional 1-Sentence Note on How Your Team Uses OpenTeamHQ"], 220);
+          const today = new Date().toISOString().slice(0, 10);
+
+          const adoptersPath = "community/adopters.json";
+          const adopters = JSON.parse(fs.readFileSync(adoptersPath, "utf8"));
+          const existingIdx = adopters.teams.findIndex(t => Number(t.team_number) === teamNum);
+
+          if (existingIdx >= 0) {
+            const prev = adopters.teams[existingIdx];
+            const seasons = Array.from(new Set([...(prev.active_seasons || []), season])).sort();
+            adopters.teams[existingIdx] = {
+              ...prev,
+              team_nickname: nickname || prev.team_nickname,
+              country: country || prev.country,
+              state_prov: stateProv || prev.state_prov || "",
+              city: city || prev.city || "",
+              tba_verified: prev.tba_verified || tbaVerified,
+              active_seasons: seasons,
+              packs_selected: Array.from(new Set([...(prev.packs_selected || []), ...packs])),
+              harnesses: harnesses.length ? harnesses : (prev.harnesses || []),
+              user_count_bucket: userBucket,
+              team_url: teamUrl || prev.team_url,
+              quote: quote || prev.quote || "",
+              source: prev.source === "seed_maintainer" ? "seed_maintainer" : `github_issue_${issueNum}`,
+              updated_at: today
+            };
+          } else {
+            adopters.teams.push({
+              team_number: teamNum,
+              team_nickname: nickname,
+              country,
+              state_prov: stateProv,
+              city,
+              tba_verified: tbaVerified,
+              first_adopted_season: season,
+              active_seasons: [season],
+              packs_selected: packs,
+              harnesses,
+              user_count_bucket: userBucket,
+              verification_level: tbaVerified ? "github_verified" : "self_listed",
+              public_listing: true,
+              team_url: teamUrl,
+              quote,
+              source: `github_issue_${issueNum}`,
+              updated_at: today
+            });
+          }
+
+          adopters.teams.sort((a, b) => Number(a.team_number) - Number(b.team_number));
+          adopters.updated_at = today;
+          fs.writeFileSync(adoptersPath, JSON.stringify(adopters, null, 2) + "\n", "utf8");
+
+          // Regenerate ADOPTERS.md table
+          const tableLines = [
+            "| Team # | Team Name | Country / Region | Active Seasons | Packs Used | Users | Verification | Notes |",
+            "| :---: | :--- | :--- | :---: | :--- | :---: | :---: | :--- |"
+          ];
+          for (const t of adopters.teams) {
+            if (t.public_listing === false) continue;
+            const loc = t.state_prov ? `${t.country} (${t.state_prov})` : t.country;
+            const packStr = (t.packs_selected || []).map(p => `\`${p}\``).join(", ");
+            tableLines.push(
+              `| **${t.team_number}** | [${cleanInline(t.team_nickname, 60)}](${t.team_url}) | ${cleanInline(loc, 50)} | ${(t.active_seasons || []).join(", ")} | ${packStr} | ${t.user_count_bucket} | \`${t.verification_level}\` | ${cleanInline(t.quote || "-", 140)} |`
+            );
+          }
+
+          const adoptersMd = fs.readFileSync("ADOPTERS.md", "utf8");
+          const updatedMd = adoptersMd.replace(
+            /<!-- ADOPTERS_TABLE_START -->[\s\S]*?<!-- ADOPTERS_TABLE_END -->/,
+            `<!-- ADOPTERS_TABLE_START -->\n${tableLines.join("\n")}\n<!-- ADOPTERS_TABLE_END -->`
+          );
+          fs.writeFileSync("ADOPTERS.md", updatedMd, "utf8");
+
+          // Recalculate community/stats.json
+          const stats = JSON.parse(fs.readFileSync("community/stats.json", "utf8"));
+          const bucketBounds = { "1-5": [1, 5], "6-15": [6, 15], "16-30": [16, 30], "30+": [30, 50] };
+          let uMin = 0;
+          let uMax = 0;
+          const countryCounts = new Map();
+          for (const t of adopters.teams) {
+            const [lo, hi] = bucketBounds[t.user_count_bucket] || [5, 15];
+            uMin += lo;
+            uMax += hi;
+            if (t.country && t.country !== "Unspecified") {
+              countryCounts.set(t.country, (countryCounts.get(t.country) || 0) + 1);
+            }
+          }
+          stats.updated_at = today;
+          stats.adopting_teams_total = adopters.teams.length;
+          stats.adopting_teams_external = adopters.teams.filter(t => Number(t.team_number) !== 4191).length;
+          stats.countries = Array.from(countryCounts.keys()).sort();
+          stats.countries_count = stats.countries.length;
+          stats.estimated_users_min = uMin;
+          stats.estimated_users_max = uMax;
+          stats.badges.teams.message = `${stats.adopting_teams_total} verified`;
+          stats.badges.countries.message = String(stats.countries_count);
+          fs.writeFileSync("community/stats.json", JSON.stringify(stats, null, 2) + "\n", "utf8");
+
+          // Refresh KPI and Country Summary tables in community/IMPACT_WALL.md
+          if (fs.existsSync("community/IMPACT_WALL.md")) {
+            let wall = fs.readFileSync("community/IMPACT_WALL.md", "utf8");
+            const kpiTable = [
+              "| Metric | Value | Notes |",
+              "| :--- | :---: | :--- |",
+              `| Verified Adopting Teams | **${stats.adopting_teams_total}** | ${stats.adopting_teams_external} external plus IMC 4191 maintainer (\`ADOPTERS.md\`) |`,
+              `| Countries Represented | **${stats.countries_count}** | ${stats.countries.join(", ") || "Türkiye"} |`,
+              `| Estimated Active Users | **${stats.estimated_users_min} to ${stats.estimated_users_max}** | Sum of self-reported team size buckets (zero PII) |`,
+              `| Directly Assisted Teams (*FIRST* \`Assisted\`) | **${stats.directly_assisted_teams || 0}** | Requires logged YPP workshop or direct aid plus mutual confirmation |`,
+              `| Live YPP Workshops Hosted | **${stats.workshops_hosted || 0}** | Seasonal 45-minute virtual sessions (2+ screened mentors) |`,
+              `| Verified Cash Sponsorships Assisted | **${fmtUsd(stats.verified_cash_sponsorships_usd)}** | Mentor-confirmed, excluding unassisted legacy sponsors |`,
+              `| Verified Grants Assisted | **${fmtUsd(stats.verified_grants_usd)}** | Competitive grants assisted via OpenTeamHQ workflows |`,
+              `| Verified In-Kind Materials and Services (FMV) | **${fmtUsd(stats.verified_in_kind_fmv_usd)}** | Retail Fair Market Value, never mixed into cash |`,
+              `| Combined Verified Wins Reported | **${fmtUsd(stats.verified_total_catalyzed_usd)}** | Updated: ${today} |`
+            ].join("\n");
+
+            const countryRows = Array.from(countryCounts.entries())
+              .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+              .map(([c, n]) => `| ${cleanInline(c, 50)} | ${n} |`);
+            const countryTable = [
+              "| Country | Registered Teams |",
+              "| :--- | :---: |",
+              ...countryRows
+            ].join("\n");
+
+            wall = wall.replace(
+              /<!-- IMPACT_KPI_START -->[\s\S]*?<!-- IMPACT_KPI_END -->/,
+              `<!-- IMPACT_KPI_START -->\n${kpiTable}\n<!-- IMPACT_KPI_END -->`
+            );
+            wall = wall.replace(
+              /<!-- COUNTRY_TABLE_START -->[\s\S]*?<!-- COUNTRY_TABLE_END -->/,
+              `<!-- COUNTRY_TABLE_START -->\n${countryTable}\n<!-- COUNTRY_TABLE_END -->`
+            );
+            fs.writeFileSync("community/IMPACT_WALL.md", wall, "utf8");
+          }
+
+          const adoptersUrl = `https://github.com/${repo}/blob/main/ADOPTERS.md`;
+          const wallUrl = `https://github.com/${repo}/blob/main/community/IMPACT_WALL.md`;
+          const badge = `[![OpenTeamHQ Adopter](https://img.shields.io/badge/OpenTeamHQ-Team_${teamNum}-3B82F6?logo=github)](${adoptersUrl})`;
+
+          fs.writeFileSync("/tmp/reply.md", [
+            `Registered FRC Team ${teamNum} (${nickname}) on \`ADOPTERS.md\` and \`community/IMPACT_WALL.md\`.`,
+            "",
+            `- Registry status: \`${tbaVerified ? "github_verified" : "self_listed"}\` (deduplicated for season \`${season}\`)`,
+            `- Verified Adopters: ${adoptersUrl}`,
+            `- Community Impact Wall: ${wallUrl}`,
+            "",
+            "### Optional Team README Badge",
+            "```markdown",
+            badge,
+            "```",
+            "",
+            "Whenever your students land a sponsor, grant, or in-kind materials with OpenTeamHQ, you can optionally run `/share-impact-win` or open the Report Impact Win issue form to appear on `community/IMPACT_WALL.md` and request a reciprocal International FIRST Collaboration Letter."
+          ].join("\n"));
+          fs.writeFileSync("/tmp/status.txt", "ok");
+          EOF
+
+      - name: Commit updated adopters registry
+        run: |
+          if [ "$(cat /tmp/status.txt)" = "ok" ] && [ -n "$(git status --porcelain community/adopters.json community/stats.json community/IMPACT_WALL.md ADOPTERS.md)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add community/adopters.json community/stats.json community/IMPACT_WALL.md ADOPTERS.md
+            git commit -m "feat(community): register FRC adopter from issue #${{ github.event.issue.number }}"
+            git push
+          fi
+
+      - name: Reply to issue with badge & status
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("node:fs");
+            const body = fs.readFileSync("/tmp/reply.md", "utf8");
+            const status = fs.readFileSync("/tmp/status.txt", "utf8").trim();
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body
+            });
+            if (status === "ok") {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                state: "closed"
+              });
+            }

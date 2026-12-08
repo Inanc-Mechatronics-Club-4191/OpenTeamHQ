@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "team": {
+    "number": "0000",
+    "name": "Your FRC Team Name",
+    "location": "City, State / Country",
+    "season": "2027 Season",
+    "primaryColor": "#3B82F6",
+    "accentColor": "#8B5CF6",
+    "currencySymbol": "$",
+    "currencyCode": "USD",
+    "headline": "Help our students build the next robot, one part at a time.",
+    "story": "Every season, our high-school students design, machine, wire, and program a 125-pound competition robot from scratch in six weeks. Pick a component below to sponsor directly, or fund a full tier to support our workshop all season.",
+    "contactEmail": "sponsors@team0000.org",
+    "donationPortalUrl": "",
+    "fiscalNote": "All donations and in-kind equipment pledges are coordinated through our school / booster organization and confirmed by our lead mentor."
+  },
+  "tiers": [
+    {
+      "name": "Pit Crew Supporter",
+      "amount": 100,
+      "summary": "Funds fasteners, bumpers, or batteries. Listed on our season thank-you wall and website."
+    },
+    {
+      "name": "Mechanism Partner",
+      "amount": 500,
+      "summary": "Funds a motor controller set, sensors, or intake hardware. Logo on team pit banner and shirts."
+    },
+    {
+      "name": "Subsystem Sponsor",
+      "amount": 1500,
+      "summary": "Funds a vision system or swerve drivetrain kit. Medium logo on robot, pit banner, and competition updates."
+    },
+    {
+      "name": "Season Title Partner",
+      "amount": 5000,
+      "summary": "Covers regional registration or major fabrication equipment. Prominent robot placement, pit VIP tour, and demo day."
+    }
+  ],
+  "parts": [
+    {
+      "id": "battery-12v",
+      "name": "12V 18Ah Competition Robot Battery",
+      "subsystem": "Controls & Power",
+      "unitCost": 65,
+      "totalQty": 6,
+      "fundedQty": 2,
+      "vendor": "AndyMark / Interstate",
+      "impact": "Powers the entire robot safely through back-to-back qualification and playoff matches."
+    },
+    {
+      "id": "bumper-kit",
+      "name": "Red & Blue Competition Bumper Set",
+      "subsystem": "Safety & Pit",
+      "unitCost": 140,
+      "totalQty": 2,
+      "fundedQty": 1,
+      "vendor": "Local Lumber & Fabric",
+      "impact": "Protects the robot frame and alliance partners during high-speed field collisions."
+    },
+    {
+      "id": "brushless-motor",
+      "name": "High-Power Brushless FRC Drive Motor",
+      "subsystem": "Drivetrain",
+      "unitCost": 220,
+      "totalQty": 8,
+      "fundedQty": 3,
+      "vendor": "REV Robotics / WCP / CTRE",
+      "impact": "Drives our swerve wheels and primary scoring mechanisms with closed-loop precision."
+    },
+    {
+      "id": "pdh-power",
+      "name": "Power Distribution Hub + Main Breaker Kit",
+      "subsystem": "Controls & Power",
+      "unitCost": 310,
+      "totalQty": 1,
+      "fundedQty": 0,
+      "vendor": "REV Robotics",
+      "impact": "Distributes protected 12V power and live current telemetry to every robot subsystem."
+    },
+    {
+      "id": "swerve-module",
+      "name": "Single Swerve Drive Module (Complete Corner)",
+      "subsystem": "Drivetrain",
+      "unitCost": 320,
+      "totalQty": 4,
+      "fundedQty": 1,
+      "vendor": "WestCoast Products / REV",
+      "impact": "Gives our robot smooth omnidirectional agility to evade defense and align rapidly."
+    },
+    {
+      "id": "vision-camera",
+      "name": "AprilTag Vision Tracking Camera",
+      "subsystem": "Vision & Sensors",
+      "unitCost": 400,
+      "totalQty": 2,
+      "fundedQty": 0,
+      "vendor": "Limelight / PhotonVision Kit",
+      "impact": "Enables autonomous field localization and reliable scoring alignment."
+    },
+    {
+      "id": "aluminum-stock",
+      "name": "6061 Aluminum Box Tubing & Plate Stock Pack",
+      "subsystem": "Intake & Mechanisms",
+      "unitCost": 350,
+      "totalQty": 3,
+      "fundedQty": 1,
+      "vendor": "Local Metal Supplier / WCP",
+      "impact": "Raw structural stock students cut, drill, and CNC-machine into the chassis and elevator."
+    },
+    {
+      "id": "intake-rollers",
+      "name": "Compliant Intake Rollers, Belts & Bearings Kit",
+      "subsystem": "Intake & Mechanisms",
+      "unitCost": 185,
+      "totalQty": 2,
+      "fundedQty": 0,
+      "vendor": "AndyMark / WCP",
+      "impact": "Picks up game pieces reliably in under half a second during autonomous and teleop."
+    },
+    {
+      "id": "pit-safety-pack",
+      "name": "Competition Pit Safety & First-Aid Pack",
+      "subsystem": "Safety & Pit",
+      "unitCost": 120,
+      "totalQty": 1,
+      "fundedQty": 1,
+      "vendor": "McMaster-Carr / Local Hardware",
+      "impact": "Equips our pit crew and visiting guests with ANSI Z87.1 safety glasses and battery spill kits."
+    }
+  ]
+}

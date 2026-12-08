@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "note": "All presets use ${ENV_VAR} placeholders — NEVER commit literal API keys, bearer tokens, or OAuth secrets.",
+  "presets": {
+    "basic-memory-local": {
+      "category": "knowledge",
+      "description": "Local Basic Memory MCP indexing knowledge/ Markdown + [[wikilinks]] with zero VPS.",
+      "transport": "stdio",
+      "command": "uvx",
+      "args": ["basic-memory", "mcp"],
+      "env": {
+        "BASIC_MEMORY_HOME": "${OPENTEAMHQ_KNOWLEDGE_DIR}"
+      },
+      "repo": "https://github.com/basicmachines-co/basic-memory"
+    },
+    "basic-memory-http": {
+      "category": "knowledge",
+      "description": "Optional self-hosted remote Basic Memory HTTP MCP server (Bearer token via env var).",
+      "transport": "http",
+      "url": "${BASIC_MEMORY_MCP_URL}",
+      "headers": {
+        "Authorization": "Bearer ${BASIC_MEMORY_TOKEN}"
+      },
+      "repo": "https://github.com/basicmachines-co/basic-memory"
+    },
+    "github": {
+      "category": "tasks",
+      "description": "Official GitHub MCP server for Issues, PRs, Projects, and repository context.",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}"
+      }
+    },
+    "notion": {
+      "category": "knowledge",
+      "description": "Official Notion MCP server for reading/updating team Notion pages and databases.",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@notionhq/notion-mcp-server"],
+      "env": {
+        "NOTION_TOKEN": "${NOTION_TOKEN}"
+      }
+    },
+    "slack": {
+      "category": "chat",
+      "description": "Slack MCP server (restrict scopes to public team channels; archive threads before Slack Free 90d cliff).",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-slack"],
+      "env": {
+        "SLACK_BOT_TOKEN": "${SLACK_BOT_TOKEN}",
+        "SLACK_TEAM_ID": "${SLACK_TEAM_ID}"
+      }
+    },
+    "frc-mcp": {
+      "category": "software",
+      "description": "WPILib and FRC vendor documentation MCP server (by Fikret Yüksel Foundation IT; install native binary via Homebrew or Scoop).",
+      "transport": "stdio",
+      "command": "frc-mcp",
+      "args": [],
+      "repo": "https://github.com/fikretyukselit/frc-mcp"
+    },
+    "agentic-csa": {
+      "category": "software",
+      "description": "Community CSA troubleshooting and FRC control-system MCP server (PyPI: first-agentic-csa).",
+      "transport": "stdio",
+      "command": "uvx",
+      "args": ["first-agentic-csa"],
+      "repo": "https://github.com/ramalamadingdong/agentic-csa"
+    },
+    "wpilog-mcp": {
+      "category": "software",
+      "description": "WPILib .wpilog telemetry analysis MCP server (by Triple Helix Programming; install native Java CLI via VS Code Marketplace, install.sh, or install.ps1).",
+      "transport": "stdio",
+      "command": "wpilog-mcp",
+      "args": [],
+      "repo": "https://github.com/TripleHelixProgramming/wpilog-mcp"
+    },
+    "tba-mcp-server": {
+      "category": "strategy",
+      "description": "The Blue Alliance API v3 MCP server for FRC teams, schedules, and match breakdowns.",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@withinfocus/tba-mcp-server"],
+      "env": {
+        "TBA_API_KEY": "${TBA_API_KEY}"
+      },
+      "repo": "https://github.com/withinfocus/tba-mcp-server"
+    },
+    "statbotics-mcp-server": {
+      "category": "strategy",
+      "description": "Statbotics EPA ratings and match prediction MCP server.",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@withinfocus/statbotics-mcp-server"],
+      "repo": "https://github.com/withinfocus/statbotics-mcp-server"
+    },
+    "delphi-mcp": {
+      "category": "strategy",
+      "description": "Chief Delphi community thread search MCP server (npm: chief-delphi-mcp).",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "chief-delphi-mcp"],
+      "repo": "https://github.com/CaryWang1234/delphi-mcp"
+    },
+    "onshape-labs-mcp": {
+      "category": "cad",
+      "description": "Official Onshape Labs MCP servers (FeatureScript, Metadata, Drawings) or community hedless/onshape-mcp.",
+      "transport": "stdio",
+      "command": "uvx",
+      "args": ["onshape-mcp"],
+      "env": {
+        "ONSHAPE_ACCESS_KEY": "${ONSHAPE_ACCESS_KEY}",
+        "ONSHAPE_SECRET_KEY": "${ONSHAPE_SECRET_KEY}"
+      },
+      "repo": "https://github.com/hedless/onshape-mcp"
+    },
+    "autodesk-fusion-mcp": {
+      "category": "cad",
+      "description": "Official Autodesk Fusion Desktop/Data/Compute MCP integration (configure via Autodesk Assistant / Fusion MCP docs).",
+      "transport": "http",
+      "url": "${AUTODESK_FUSION_MCP_URL}",
+      "headers": {
+        "Authorization": "Bearer ${AUTODESK_MCP_TOKEN}"
+      }
+    }
+  }
+}

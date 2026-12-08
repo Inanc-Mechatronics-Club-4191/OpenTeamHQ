@@ -1,0 +1,20 @@
+{
+  "id": "impact-outreach",
+  "name": "Impact, Outreach & Grants",
+  "version": "1.0.0",
+  "description": "Year-round outreach event logging, official FIRST Impact Award Definitions & ID-### evidence vault with mandatory FIRST AI attribution, US & international grant tracking, judges pit Q&A prep, and annual senior-graduation season archiving.",
+  "required": false,
+  "default_enabled": true,
+  "skills": [
+    "outreach-log",
+    "impact-evidence-vault",
+    "grant-tracker",
+    "judges-pit-prep",
+    "season-archive"
+  ],
+  "knowledge_paths": [
+    "knowledge/outreach/events.csv",
+    "knowledge/outreach/grants.csv",
+    "knowledge/impact/evidence-matrix.md"
+  ]
+}

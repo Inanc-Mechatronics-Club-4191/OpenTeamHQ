@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-08",
+  "currency_standard": "USD normalized with original currency + FX date provenance",
+  "first_definition_policy": {
+    "default_for_repo_and_issues": "Provided Published Resources",
+    "assisted_requires": "Documented workshop_id or direct-aid log in community/workshops.json AND direct_assistance_confirmed === true"
+  },
+  "outlier_review_thresholds_usd": {
+    "single_milestone_total": 25000,
+    "single_milestone_in_kind": 10000
+  },
+  "milestones": []
+}

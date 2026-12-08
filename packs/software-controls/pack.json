@@ -1,0 +1,25 @@
+{
+  "id": "software-controls",
+  "name": "Software & Controls",
+  "version": "1.0.0",
+  "description": "Student-first robot code onboarding with Team 360 Ask-First safety rules and FRC R303 compliance, CAN/PDH/wiring map documentation, and overconfidence-guarded match log triage composing community FRC MCPs.",
+  "category": "technical",
+  "required": false,
+  "default_enabled": true,
+  "skills": [
+    "robot-code-onboarding",
+    "wiring-can-map",
+    "match-log-triage"
+  ],
+  "knowledge_paths": [
+    "knowledge/projects/robot-specs.md",
+    "knowledge/projects/wiring-map.md"
+  ],
+  "recommendedAdapters": ["frc_data"],
+  "optionalMcps": [
+    "fikretyukselit-frc-mcp",
+    "agentic-csa",
+    "wpilog-mcp",
+    "chief-delphi-mcp"
+  ]
+}

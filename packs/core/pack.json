@@ -1,0 +1,25 @@
+{
+  "id": "core",
+  "name": "Core Operations & Team Memory",
+  "version": "1.0.0",
+  "description": "Shared Markdown team brain, communications intake, end-of-session handoffs, decision-ranked weekly/daily briefings, and knowledge-graph hygiene.",
+  "required": true,
+  "default_enabled": true,
+  "skills": [
+    "team-memory",
+    "ingest-comms",
+    "session-handoff",
+    "weekly-check",
+    "memory-lint"
+  ],
+  "knowledge_paths": [
+    "knowledge/INDEX.md",
+    "knowledge/open-loops.md",
+    "knowledge/team-profile.md",
+    "knowledge/decisions/",
+    "knowledge/meetings/",
+    "knowledge/people/roles.md",
+    "knowledge/comms/source-map.md",
+    "knowledge/sources/"
+  ]
+}

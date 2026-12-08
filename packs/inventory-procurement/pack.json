@@ -1,0 +1,20 @@
+{
+  "id": "inventory-procurement",
+  "name": "Inventory & Procurement",
+  "version": "1.0.0",
+  "description": "Shop inventory audits enforcing blank-is-not-zero accuracy, mentor-gated purchase requests with school PO and international customs checks, and competition pit packing checklists.",
+  "category": "technical",
+  "required": false,
+  "default_enabled": true,
+  "skills": [
+    "inventory-audit",
+    "purchase-request",
+    "pit-packing-checklist"
+  ],
+  "knowledge_paths": [
+    "knowledge/inventory/parts.csv",
+    "knowledge/inventory/orders.csv"
+  ],
+  "recommendedAdapters": ["inventory", "drive"],
+  "optionalMcps": []
+}

@@ -1,0 +1,104 @@
+name: Build Static FRC Teams Index
+
+# Compiles public FRC team metadata from The Blue Alliance API v3 into
+# community/teams-index.json so AI tools running INSTALL.md and GitHub Actions
+# can verify FRC team numbers locally with ZERO API keys exposed.
+
+on:
+  schedule:
+    - cron: "0 3 * * *" # Daily at 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-index:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Fetch TBA v3 teams and compile compact index
+        env:
+          TBA_API_KEY: ${{ secrets.TBA_API_KEY }}
+        run: |
+          node --input-type=module <<'EOF'
+          import fs from "node:fs";
+          import path from "node:path";
+
+          const key = process.env.TBA_API_KEY;
+          if (!key) {
+            console.log("::notice::TBA_API_KEY secret is not configured; preserving existing starter community/teams-index.json.");
+            process.exit(0);
+          }
+
+          const outPath = path.resolve("community/teams-index.json");
+          const teams = {};
+          let total = 0;
+
+          // TBA paginates in blocks of 500 team numbers; iterate safely up to page 30.
+          for (let page = 0; page < 30; page++) {
+            const url = `https://www.thebluealliance.com/api/v3/teams/${page}/simple`;
+            const res = await fetch(url, {
+              headers: {
+                "X-TBA-Auth-Key": key,
+                "Accept": "application/json",
+                "User-Agent": "OpenTeamHQ-Index-Builder/1.0 (FRC-4191)"
+              }
+            });
+            if (!res.ok) {
+              throw new Error(`TBA API error on page ${page}: HTTP ${res.status}`);
+            }
+            const list = await res.json();
+            if (!Array.isArray(list) || list.length === 0) {
+              if (page > 20) break;
+              continue;
+            }
+            for (const t of list) {
+              if (!t || typeof t.team_number !== "number") continue;
+              // Compact tuple format: [nickname, city, state_prov, country]
+              teams[String(t.team_number)] = [
+                t.nickname || `Team ${t.team_number}`,
+                t.city || "",
+                t.state_prov || "",
+                t.country || ""
+              ];
+              total++;
+            }
+          }
+
+          if (total < 100) {
+            throw new Error(`Unexpectedly small TBA team count (${total}); aborting overwrite.`);
+          }
+
+          const payload = {
+            schema_version: "1.0",
+            source: "The Blue Alliance API v3 (compiled nightly by GitHub Actions)",
+            updated_at: new Date().toISOString().slice(0, 10),
+            format: ["nickname", "city", "state_prov", "country"],
+            count: total,
+            teams
+          };
+
+          fs.mkdirSync(path.dirname(outPath), { recursive: true });
+          fs.writeFileSync(outPath, JSON.stringify(payload) + "\n", "utf8");
+          console.log(`Compiled ${total} FRC teams into ${outPath}`);
+          EOF
+
+      - name: Commit updated teams index if changed
+        run: |
+          if [ -n "$(git status --porcelain community/teams-index.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add community/teams-index.json
+            git commit -m "chore(community): refresh nightly TBA teams-index.json"
+            git push
+          else
+            echo "No changes to community/teams-index.json."
+          fi

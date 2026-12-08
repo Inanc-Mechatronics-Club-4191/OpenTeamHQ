@@ -1,0 +1,49 @@
+<!-- Pre-post note (delete before posting):
+1. Confirm the live repo URL after mentor sign-off.
+2. Have IMC 4191 student leads verify the $20,000+ figure and adjust wording to our exact voice.
+3. Keep the FIRST®/FRC® trademark disclaimer at the bottom intact. -->
+
+# [Release] OpenTeamHQ (by IMC 4191): A PR-First "Company Brain" for FRC Teams, Installed in One Prompt
+
+Hello Chief Delphi,
+
+Every season, seniors graduate with three years of sponsor contacts, grant details, and *FIRST* Impact context while Slack Free wipes history and chats bury decisions. At IMC 4191 (Gebze, Türkiye), we built a shared "company brain" in plain Markdown and CSV: a PR-first workspace with robot features that survives graduation. Using this workflow, our students organized outreach, follow-ups, and hardware asks that brought in over $20,000 in sponsorships and materials.
+
+We rebuilt it cleanly as OpenTeamHQ (MIT License) with no setup website and no server to host. Paste one line into your AI tool:
+
+```text
+Install OpenTeamHQ from https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ
+```
+
+Your AI reads `INSTALL.md`, detects its own client and OS, asks three quick questions (team, packs, and Drive/Email/Chat/CAD apps), and builds a private local workspace.
+
+### How we use it every week
+
+- **Scheduled inbox checks:** scans the team mailbox (including `Sent`) daily or weekly for replies, bounces, and overdue follow-ups, and surfaces at most three decisions for captains or mentors.
+- **Scheduled sweeps for grants, sponsors, and events:** recurring searches catch open STEM grants, regional funding cycles, local industrial sponsors, and community events before deadlines pass.
+- **Automated email drafting (mentor-gated):** drafts tailored sponsor pitches, follow-ups, and thank-you notes in student voice (`draft-only`, never auto-sent).
+- **Year-round Impact Tracker:** logs outreach events, volunteer hours, cash, grants, and Fair Market Value in-kind materials under *FIRST* Impact Definitions (`ID-###` proof), outputting Business Plan tables and 500-character Executive Summaries with no January scramble.
+
+### All six Day-1 packs and offline tools
+
+- **Core (`core`):** Markdown memory, meeting digests, senior handoffs, weekly check, `memory-lint`.
+- **PR & Sponsors (`pr-sponsors`, flagship):** strict-stage CRM, logo/deliverable checks, social copy, offline Equipment Proposal Catalog (PDF), Sponsor-a-Part template.
+- ***FIRST* Impact (`impact-outreach`, flagship):** 3-year `ID-###` proof vault, grant radar, judges/pit prep, season archive.
+- **CAD (`cad-mechanical`):** envelope reviews, BOM-to-order + in-kind sponsor matching, pit sheets, Onshape/Fusion/SolidWorks/Inventor/FreeCAD helper scripts.
+- **Inventory (`inventory-procurement`):** `blank != zero` audits, mentor-gated PO/customs purchase requests, pit packing checklists.
+- **Strategy (`strategy-scouting`):** offline TBA/Statbotics briefs, match cards, ScoutingPASS/CSV picklists.
+- **Software (`software-controls`):** Team 360 Ask-First onboarding, CAN/PDH maps, `.wpilog` triage composing `frc-mcp`, `agentic-csa`, `wpilog-mcp`, TBA/Statbotics, `chief-delphi-mcp`.
+
+### Guardrails, zero telemetry, and opt-out anytime
+
+Students own every design, line of code, and Impact essay. `INSTALL.md` runs an interactive Mentor Pre-Flight Checklist (logging pending checks to `open-loops.md` if a student installs alone), FRC R303 and E301/R707 are built in, and students default to free 13+-legal tools (GitHub Copilot Student) with 18+ tags on Claude and Google AI Studio.
+
+Nothing leaves your repo automatically. Optionally join `ADOPTERS.md`, share a privacy-scrubbed win for a reciprocal International *FIRST* Collaboration Letter, or join our free 45-minute YPP onboarding workshops (`docs/WORKSHOPS.md`). Opt-in teams can delete all records anytime in one click (`remove-team-data.yml`).
+
+Repo: `https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ`
+
+Built with gratitude for the *FIRST* community. Feedback from mentors, PR/Impact leads, and school-IT teams is very welcome!
+
+IMC 4191 (İnanç Mechatronics Club)
+
+*FIRST*®, *FIRST*® Robotics Competition, and *FRC*® are registered trademarks of *FIRST* (`firstinspires.org`). OpenTeamHQ is an independent open-source project by IMC 4191 and is not affiliated with, endorsed by, or sponsored by *FIRST*®.

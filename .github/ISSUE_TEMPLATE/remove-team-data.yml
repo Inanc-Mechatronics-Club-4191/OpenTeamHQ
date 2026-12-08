@@ -1,0 +1,53 @@
+name: "Opt Out / Remove Team From Adopters & Impact Wall"
+description: "Remove your FRC team from ADOPTERS.md, community/IMPACT_WALL.md, and community/impact-wins.json anytime."
+title: "[Opt-Out] Remove FRC Team "
+labels: ["opt-out-removal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### Opt Out or Remove Your Team Data Anytime
+        OpenTeamHQ never collects telemetry. If your team previously opted into `ADOPTERS.md` or `community/IMPACT_WALL.md` and wants to remove some or all records, submit this form and our automated GitHub Action will delete the matching entries and regenerate the registry.
+
+        - **Zero student PII:** Do not include student names, personal emails, or phone numbers anywhere in this form.
+        - **Confidential Mode-B records:** If your team previously confirmed a confidential Mode-B record via your official organizational mailbox (`info@teamXXXX.org`, `sponsors@teamXXXX.org`, or `mentors@teamXXXX.org`), reply from that same organizational mailbox to request deletion from IMC 4191's private judge binder as well.
+        - **Disable local reminders:** To turn off local-only share reminders in your own workspace, set `impact_reminders: false` in your local `team-hq.yaml`.
+
+  - type: input
+    id: team_number
+    attributes:
+      label: "FRC Team Number"
+      description: "Digits only (for example, 5432)."
+      placeholder: "5432"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: removal_scope
+    attributes:
+      label: "What Should Be Removed?"
+      description: "Choose whether to remove your Adopters listing, your Impact Wall milestones, or all records."
+      options:
+        - "Remove our team from ADOPTERS.md only"
+        - "Remove our team's milestones from IMPACT_WALL.md and impact-wins.json only"
+        - "Remove ALL our team's records (ADOPTERS.md + IMPACT_WALL.md + impact-wins.json)"
+    validations:
+      required: true
+
+  - type: input
+    id: season_filter
+    attributes:
+      label: "Season Filter (Optional)"
+      description: "Leave as `all` to remove across every season, or enter a single 4-digit year (for example, 2027)."
+      value: "all"
+    validations:
+      required: false
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: "Optional Notes"
+      description: "Do not include personal names, personal emails, or phone numbers."
+      placeholder: "Optional context for the removal request."
+    validations:
+      required: false

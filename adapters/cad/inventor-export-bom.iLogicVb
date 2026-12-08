@@ -1,0 +1,86 @@
+' ==============================================================================
+' OpenTeamHQ — Autodesk Inventor Mode-B BOM & Mass Packet Exporter (iLogic Rule)
+' Exports the active assembly's Parts-Only BOM to bom.csv and CAD mass/envelope
+' properties to specs.md inside your OpenTeamHQ\raw\cad\<assembly>\ folder.
+'
+' Usage in Autodesk Inventor:
+'   1. Open your FRC Assembly (.iam).
+'   2. Manage -> iLogic -> Add Rule -> paste this code.
+'   3. Update outputRoot below to match your local OpenTeamHQ\raw\cad\ directory.
+'   4. Run Rule (read-only on your model; writes CSV + Markdown packet only).
+' ==============================================================================
+
+Imports System.IO
+Imports System.Text
+
+Dim doc As Document = ThisDoc.Document
+If doc.DocumentType <> DocumentTypeEnum.kAssemblyDocumentObject Then
+    MessageBox.Show("Active document must be an Inventor Assembly (.iam).", "OpenTeamHQ")
+    Return
+End If
+
+Dim asmDoc As AssemblyDocument = CType(doc, AssemblyDocument)
+Dim asmName As String = System.IO.Path.GetFileNameWithoutExtension(asmDoc.FullFileName)
+If String.IsNullOrWhiteSpace(asmName) Then asmName = "untitled-assembly"
+asmName = asmName.Replace(" ", "-")
+
+Dim outputRoot As String = "C:\OpenTeamHQ\raw\cad\"
+Dim outDir As String = System.IO.Path.Combine(outputRoot, asmName)
+Directory.CreateDirectory(outDir)
+
+' Ensure Parts-Only BOM view is enabled
+Dim oBOM As BOM = asmDoc.ComponentDefinition.BOM
+oBOM.PartsOnlyViewEnabled = True
+Dim partsView As BOMView = oBOM.BOMViews.Item("Parts Only")
+
+Dim csv As New StringBuilder()
+csv.AppendLine("part_name,part_number,qty,unit_mass_kg,total_mass_kg,vendor_or_material,notes")
+
+Dim rowCount As Integer = 0
+For Each row As BOMRow In partsView.BOMRows
+    Dim compDef As ComponentDefinition = row.ComponentDefinitions.Item(1)
+    Dim partDoc As Document = compDef.Document
+    Dim propSet As PropertySet = partDoc.PropertySets.Item("Design Tracking Properties")
+
+    Dim partNum As String = propSet.Item("Part Number").Value.ToString().Replace("""", "'")
+    Dim descr As String = propSet.Item("Description").Value.ToString().Replace("""", "'")
+    Dim vendor As String = propSet.Item("Vendor").Value.ToString().Replace("""", "'")
+    Dim qty As Integer = row.ItemQuantity
+
+    Dim unitMassKg As Double = 0
+    Try
+        unitMassKg = compDef.MassProperties.Mass
+    Catch
+        unitMassKg = 0
+    End Try
+
+    Dim displayName As String = If(String.IsNullOrWhiteSpace(descr), partNum, descr)
+    csv.AppendLine(String.Format("""{0}"",""{1}"",{2},{3:0.0000},{4:0.0000},""{5}"",exported from Inventor", _
+        displayName, partNum, qty, unitMassKg, unitMassKg * qty, vendor))
+    rowCount += 1
+Next
+
+File.WriteAllText(System.IO.Path.Combine(outDir, "bom.csv"), csv.ToString(), Encoding.UTF8)
+
+' Assembly CAD mass & bounding box (Inventor internal length unit = cm)
+Dim totalMassKg As Double = asmDoc.ComponentDefinition.MassProperties.Mass
+Dim rb As Box = asmDoc.ComponentDefinition.RangeBox
+Dim dxMm As Double = (rb.MaxPoint.X - rb.MinPoint.X) * 10.0
+Dim dyMm As Double = (rb.MaxPoint.Y - rb.MinPoint.Y) * 10.0
+Dim dzMm As Double = (rb.MaxPoint.Z - rb.MinPoint.Z) * 10.0
+
+Dim specs As New StringBuilder()
+specs.AppendLine("# CAD Snapshot: " & asmName)
+specs.AppendLine("")
+specs.AppendLine("- **Epistemic Status:** `CAD` (verify physical mass on scale before competition)")
+specs.AppendLine("- **Exported On:** " & DateTime.Now.ToString("yyyy-MM-dd HH:mm"))
+specs.AppendLine("- **CAD Tool:** Autodesk Inventor")
+specs.AppendLine(String.Format("- **Total CAD Mass:** {0:0.00} kg ({1:0.00} lb)", totalMassKg, totalMassKg * 2.20462))
+specs.AppendLine(String.Format("- **Bounding Box (mm):** {0:0.0} x {1:0.0} x {2:0.0}", dxMm, dyMm, dzMm))
+specs.AppendLine(String.Format("- **Bounding Box (in):** {0:0.00} x {1:0.00} x {2:0.00}", dxMm / 25.4, dyMm / 25.4, dzMm / 25.4))
+specs.AppendLine("- **Unique BOM Rows:** " & rowCount)
+specs.AppendLine("")
+specs.AppendLine("Next: Drop isometric/section PNG screenshots into `views/` and run `cad-design-review` or `bom-to-order`.")
+
+File.WriteAllText(System.IO.Path.Combine(outDir, "specs.md"), specs.ToString(), Encoding.UTF8)
+MessageBox.Show("OpenTeamHQ CAD packet exported to:" & vbCrLf & outDir, "OpenTeamHQ")

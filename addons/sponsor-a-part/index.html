@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sponsor a Robot Part | OpenTeamHQ</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#partsSection">Skip to robot parts</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="identity">
+        <span class="team-code" id="teamBadge">FRC 0000</span>
+        <div class="identity-text">
+          <strong id="teamNameHeader">Your FRC Team Name</strong>
+          <span class="sub" id="teamMetaHeader">City, Country | 2027 Season</span>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Page sections">
+        <a href="#partsSection" aria-current="page">Parts</a>
+        <a href="#tiersSection">Tiers</a>
+        <a href="#howSection">How it works</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow mono" id="heroEyebrow">FRC TEAM 0000 | 2027 SEASON</p>
+          <h1 id="heroHeadline">Help our students build the next robot, one part at a time.</h1>
+          <p class="lead" id="heroStory"></p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#partsSection">Pick a robot part</a>
+            <a class="btn btn-quiet" href="#tiersSection">View sponsor tiers</a>
+            <a class="btn btn-secondary" id="portalCtaBtn" href="#" target="_blank" rel="noopener noreferrer" hidden>Donate online</a>
+          </div>
+          <p class="meta-line">Direct cash or in-kind parts &middot; Confirmed with team mentor &middot; Zero tracking</p>
+        </div>
+
+        <aside class="progress-panel" aria-label="Campaign progress">
+          <span class="progress-label">Robot parts funded</span>
+          <div class="progress-numbers">
+            <strong id="fundedTotalDisplay" class="mono">$0</strong>
+            <span id="goalTotalDisplay" class="mono">of $0 goal</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+          </div>
+          <div class="progress-stats">
+            <div>
+              <strong id="partsCountFunded" class="mono">0</strong>
+              <span>parts funded</span>
+            </div>
+            <div>
+              <strong id="partsCountRemaining" class="mono">0</strong>
+              <span>parts still needed</span>
+            </div>
+          </div>
+          <p class="fiscal-note" id="fiscalNote"></p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="partsSection">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Sponsor a Robot Part</h2>
+            <p class="muted">Select a component below to open a pre-filled sponsorship email to our team.</p>
+          </div>
+          <div id="subsystemFilters" class="filter-pills" role="group" aria-label="Filter by subsystem"></div>
+        </div>
+
+        <div id="partsGrid" class="parts-grid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="tiersSection">
+      <div class="wrap">
+        <div class="section-intro">
+          <h2>Full-Season Sponsorship Tiers</h2>
+          <p class="muted">Support the workshop, competition registration, or outreach travel for the whole season.</p>
+        </div>
+        <div id="tiersGrid" class="tiers-grid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="howSection">
+      <div class="wrap">
+        <div class="section-intro">
+          <h2>How Sponsorship Works</h2>
+          <p class="muted">Every pledge goes directly to our official team inbox and is verified by our lead mentor.</p>
+        </div>
+        <ol class="steps-grid">
+          <li class="step-item">
+            <span class="step-label mono">01</span>
+            <h3>Choose a part or tier</h3>
+            <p>Pick an open robot component (funded by cash value or direct in-kind hardware) or a full-season tier.</p>
+          </li>
+          <li class="step-item">
+            <span class="step-label mono">02</span>
+            <h3>Confirm with our team</h3>
+            <p>Selecting a part opens a draft email to <span id="contactEmailInline" class="mono"></span>. Our mentor replies with school or booster receipt instructions.</p>
+          </li>
+          <li class="step-item">
+            <span class="step-label mono">03</span>
+            <h3>Track the robot build</h3>
+            <p>We update the funded count here, add your recognition per tier benefits, and share photos from build season and competitions.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="pledgeDialog" class="pledge-dialog" aria-labelledby="dialogTitle">
+    <form method="dialog" class="dialog-inner">
+      <div class="dialog-head">
+        <h3 id="dialogTitle">Sponsor this part</h3>
+        <button type="submit" class="close-btn" aria-label="Close dialog">&times;</button>
+      </div>
+      <p id="dialogDesc" class="muted"></p>
+      <div class="dialog-summary mono" id="dialogSummary"></div>
+      <div class="field-inline" id="dialogQtyWrap">
+        <label for="dialogQtyInput">Quantity to sponsor</label>
+        <input type="number" id="dialogQtyInput" min="1" max="10" value="1" inputmode="numeric">
+      </div>
+      <div class="dialog-actions">
+        <a id="dialogMailtoBtn" class="btn btn-primary" href="#">Open draft pledge email</a>
+        <a id="dialogPortalBtn" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>Open donation portal</a>
+        <button type="button" id="dialogCopyBtn" class="btn btn-quiet">Copy pledge text</button>
+      </div>
+      <p class="copied-note" id="dialogCopiedNote" role="status" hidden>Pledge message copied to clipboard.</p>
+    </form>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>OpenTeamHQ, by IMC 4191 (MIT License). Zero tracking, zero cookies.</span>
+      <span><em>FIRST</em>&reg; and <em>FRC</em>&reg; are registered trademarks of <em>FIRST</em>&reg;, which does not sponsor or endorse this page.</span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "id": "strategy-scouting",
+  "name": "Strategy & Scouting",
+  "version": "1.0.0",
+  "description": "Pre-event TBA/Statbotics scouting briefs, offline competition match strategy cards compliant with FRC E301/R707 venue rules, and offline ScoutingPASS/QRScout/CSV analytics and picklists.",
+  "category": "technical",
+  "required": false,
+  "default_enabled": true,
+  "skills": [
+    "event-scout-brief",
+    "match-strategy-card",
+    "scouting-csv-analyst"
+  ],
+  "knowledge_paths": [
+    "knowledge/projects/",
+    "knowledge/sources/"
+  ],
+  "recommendedAdapters": ["frc_data", "drive"],
+  "optionalMcps": [
+    "tba-mcp-server",
+    "statbotics-mcp-server"
+  ]
+}

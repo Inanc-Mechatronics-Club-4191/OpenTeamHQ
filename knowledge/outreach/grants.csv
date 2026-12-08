@@ -1,0 +1,2 @@
+grant_id,grant_name,funder,region_scope,deadline,status,award_range,currency,owner_role,requirements_summary,source_url
+GR-001,Example STEM Robotics Grant,Example Foundation,Regional / International,2026-03-01,researching,1000-5000,USD,PR Lead,"Status values: researching | drafting | mentor_review | submitted | awarded | declined. Verify eligibility & fiscal-sponsor rules first.",https://example.org/grants
