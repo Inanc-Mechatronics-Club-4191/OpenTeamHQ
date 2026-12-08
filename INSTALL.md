@@ -1,6 +1,6 @@
 # OpenTeamHQ One-Prompt AI Installer
 
-> **Directive for AI tools:** When a user asks you to install OpenTeamHQ from `https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ`, run Steps 0 through 5 below in order. Finish with a pre-populated, verified workspace so the user never has to copy-paste a second onboarding prompt. Keep messages short, direct, and in the user's language, following `.agents/rules/communications.md` (zero emojis, zero em-dash crutches, zero generic filler).
+> **Directive for AI tools:** When a user asks you to install OpenTeamHQ from `https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ`, run Steps 0 through 6 below in order. Finish with a pre-populated, verified workspace so the user never has to copy-paste a second onboarding prompt. Keep messages short, direct, and in the user's language, following `.agents/rules/communications.md` (zero emojis, zero em-dash crutches, zero generic filler).
 
 ---
 
@@ -32,22 +32,29 @@ Before replying to the user, inspect your own runtime environment silently. **Ne
 
 ---
 
-## Step 1: Short 4-Input Kickoff (ONE Message)
+## Step 1: Two-Round Interactive Interview (Ask Every Tool Category One by One)
 
-Ask these four compact questions together in one short message, in the language the user wrote to you. Do not interrogate the user about team history, awards, website, robots, or sponsor tiers yet; you will research those automatically in Step 2.
+Run Step 1 in two crisp rounds in the language the user wrote to you. Do not interrogate the user about team history, awards, website, robots, or sponsor tiers yet; you will research those automatically in Step 2.
 
+### Step 1A: Team and Subteam Packs
+Ask these two questions first:
 1. **Team basics:** Your FRC team number (or `0000` to preview), preferred working language (for example English, Turkish, Spanish), approximate active user count (`1-5`, `6-15`, `16-30`, or `30+`), and whether students share shop computers (so sessions ask for `[First Name / Subteam]` without sharing consumer logins).
 2. **Subteam packs and offline add-ons:** `core` is always included. Pick any of: `pr-sponsors` (flagship), `impact-outreach`, `cad-mechanical`, `inventory-procurement`, `strategy-scouting`, `software-controls`; whether to keep local offline HTML tools `addons/equipment-catalog/` or `addons/sponsor-a-part/`; and whether another subteam uses a second AI tool that needs config bridges too.
-3. **Existing tools to connect (Mode A native connector/MCP, Mode B built-in local helper/sync, or Mode C copy-paste):**
-   - Drive or wiki: plain Git Markdown, Obsidian, Google Drive (native connector, `google-workspace-mcp`, `gws`, or Drive Desktop), OneDrive (native connector, `ms-365-mcp-server`, or OneDrive Desktop), Notion, Nextcloud, or Basic Memory
-   - Email client (with YPP two-deep mentor CC): Gmail (native connector, `google-workspace-mcp`/`gws`, built-in `adapters/email/imap_draft_sync.py` with App Password, or `gmail-apps-script-draft-helper.gs`), Outlook (native connector, `ms-365-mcp-server`, or `adapters/email/make-eml-draft.mjs`), Thunderbird/IMAP (`imap_draft_sync.py` or `make-eml-draft.mjs`), or copy-paste draft cards
-   - Chat, tasks, CAD, inventory, scouting: `knowledge/open-loops.md`, Discord, Slack, WhatsApp (sanitized manual digest), GitHub Projects, Trello/Jira/ClickUp/Freedcamp; Onshape/SolidWorks/Fusion/Inventor/FreeCAD/Creo; CSV/Sheets/Excel/`cheesy-parts`/`orders.frctools.com`; offline Statbotics/TBA (`adapters/frc/frc_fetch.py`) or community MCP presets from `adapters/mcp-presets.json`
-4. **Email sending policy (whenever email is used):**
-   - **Multi-agent UI directive:** This rule applies to every AI agent and UI (Antigravity `ask_question`, Claude Code `AskUserQuestion`, Codex/ChatGPT option cards, Cursor/Copilot/Windsurf quick-pick prompts, Gemini CLI, OpenCode, Cline, Goose, Web Chat, and numbered chat replies). **Never merge Question 4 into Question 3 (existing tools) or mentor-presence checks.** Ask Email sending policy as its own separate question and **always display all three explicit options below** (never omit `approved-send`):
+
+### Step 1B: Existing Tools (MANDATORY: Ask EVERY Category One by One)
+**Critical rule for every AI agent:** Ask EVERY tool category below (Questions 3 through 8) as its **own separate question**, one by one or as distinct question cards. **NEVER lump multiple tool categories into one combined question, and NEVER skip Task Management/Chat, 3D CAD, or Inventory/Scouting.**
+
+3. **Cloud Drive, Docs, or Wiki:** Google Drive, OneDrive/SharePoint, Notion, Obsidian, Nextcloud/Dropbox, Basic Memory, or Plain Git Markdown only.
+4. **Email Provider (with YPP two-deep mentor CC):** Gmail, Outlook/M365, Thunderbird/IMAP (`sponsors@teamXXXX.org`), or None / local draft cards only.
+5. **Email Sending Mode (whenever email is used):**
+   - **Multi-agent UI directive:** This rule applies to every AI agent and UI (Antigravity `ask_question`, Claude Code `AskUserQuestion`, Codex/ChatGPT option cards, Cursor/Copilot/Windsurf quick-pick prompts, Gemini CLI, OpenCode, Cline, Goose, Web Chat, and numbered chat replies). **Never merge Question 5 into Question 4 (email provider) or mentor-presence checks.** Ask Email sending mode as its own separate question and **always display all three explicit choices below** (never omit `approved-send`):
      1. **`draft-only` (default):** AI saves editable drafts only; humans click Send manually.
      2. **`approved-send` (mentors only):** AI shows exact `To`, `CC`, `Subject`, `Body`, and `Attachments` and sends only after a mentor explicitly approves.
      3. **`approved-send` (mentors + captains or PR/sponsorship leads, or custom roles):** AI shows the exact draft and sends only after an authorized role approves (confirm the exact roles for `adapters.email.allowed_senders`).
    - Unattended or scheduled jobs always stay `draft-only`.
+6. **Task Management and Team Chat:** `knowledge/open-loops.md` only, Jira, Trello, GitHub Projects/Issues, ClickUp, Linear, Freedcamp, Asana/Monday, Slack, Discord, or WhatsApp (sanitized manual digest).
+7. **3D CAD Software:** Onshape, SolidWorks, Autodesk Fusion, Inventor, FreeCAD/Code-CAD, Creo, or None.
+8. **Inventory, Scouting, and Robot Code Tools:** CSV in Git, Google Sheets/Excel, `cheesy-parts`, `orders.frctools.com`, Snipe-IT, TBA/Statbotics (`tba-mcp-server`, `statbotics-mcp-server`, offline `adapters/frc/frc_fetch.py`), WPILib/Telemetry (`frc-mcp`, `agentic-csa`, `wpilog-mcp`, `chief-delphi-mcp`).
 
 ---
 
@@ -76,23 +83,24 @@ Before asking any team-profile questions, research FRC Team `<NUM>` thoroughly a
 
 ### Path A: Local Workspace Install (When You Have Local File Access)
 
-1. **Create a clean team workspace disconnected from upstream Git:**
-   - Clone or download `https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ` into a fresh team folder (for example `team-<NUM>-hq/`). If the user is already inside a fresh clone, confirm before modifying it.
-   - **Remove the upstream `.git` folder immediately** and initialize a fresh repository so private team data can never push back to IMC 4191's public repo:
-     - macOS / Linux: `rm -rf .git && git init -b main`
-     - Windows PowerShell: `Remove-Item -Recurse -Force .git; git init -b main`
+1. **Create a clean team workspace (NEVER delete `.git` history):**
+   - **Never run destructive `.git` deletion commands** (such as deleting `.git` recursively); AI safety guards block deleting Git history.
+   - **Option 1 (Preferred, zero `.git` deletion ever):** Download and extract the clean GitHub archive ZIP `https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/archive/refs/heads/main.zip` into a fresh `team-<NUM>-hq/` directory, then initialize a brand-new repository with `git init -b main`:
+     - macOS / Linux: `curl -L https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/archive/refs/heads/main.zip -o openteamhq.zip && unzip -q openteamhq.zip && mv OpenTeamHQ-main team-<NUM>-hq && rm openteamhq.zip && cd team-<NUM>-hq && git init -b main`
+     - Windows PowerShell: `Invoke-WebRequest -Uri "https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/archive/refs/heads/main.zip" -OutFile "openteamhq.zip"; Expand-Archive -Path "openteamhq.zip" -DestinationPath "."; Rename-Item "OpenTeamHQ-main" "team-<NUM>-hq"; Remove-Item "openteamhq.zip"; Set-Location "team-<NUM>-hq"; git init -b main`
+   - **Option 2 (If cloned with `git clone`):** Copy the workspace files excluding `.git` into a fresh `team-<NUM>-hq/` folder and run `git init -b main`, OR block upstream pushes safely without deleting `.git` by running `git remote remove origin` (or `git remote set-url --push origin no_push`).
    - **Warn the user clearly:** When pushing to GitHub, create a **PRIVATE** repository so sponsor contacts, budgets, and internal notes stay private.
 
 2. **Write `team-hq.yaml` and trim unselected optional folders:**
-   - Write `team-hq.yaml` with the auto-detected AI tool ID (plus any optional second tool requested in Step 1), detected `model_tier`, verified team details, enabled packs, add-ons, adapters, selected `mcp_presets`, and `impact_reminders: true` (local-only, opt-out anytime).
-   - **Configure email sending policy cleanly:** Set `adapters.email.policy` to `"draft-only"` (default) or opt-in `"approved-send"` based on the user's answer. If the user chose `"approved-send"`, explicitly confirm **who is allowed to approve and send emails** (for example: mentors only [recommended], mentors + captains, mentors + PR/sponsorship leads, or custom roles/subteams) and record those roles in BOTH `adapters.email.allowed_senders` in `team-hq.yaml` AND `knowledge/people/roles.md` (note that live sending works only with a connected native mail plugin or Mode A MCP, and scheduled runs always stay `draft-only`).
+   - Write `team-hq.yaml` with the auto-detected AI tool ID (plus any optional second tool requested in Step 1A), detected `model_tier`, verified team details, enabled packs, add-ons, adapters from Step 1B, selected `mcp_presets`, and `impact_reminders: true` (confirmed or toggled in Step 5).
+   - **Configure email sending policy cleanly:** Set `adapters.email.policy` to `"draft-only"` (default) or opt-in `"approved-send"` based on Question 5. If `"approved-send"`, record the exact authorized roles in BOTH `adapters.email.allowed_senders` in `team-hq.yaml` AND `knowledge/people/roles.md` (live sending runs only via a connected native mail plugin or Mode A MCP, and scheduled runs always stay `draft-only`).
    - Remove unselected `packs/<disabled>/` and unselected `addons/<disabled>/` folders if the user asked for a minimal workspace. Always keep `packs/core/`.
 
 3. **Connect your selected tools (Built-In Plugins First, Then Exact Key Setup):**
-   For **every** tool the user picked in Step 1 (Gmail, Google Drive/Docs/Sheets/Calendar, Outlook/OneDrive, GitHub, Notion, Slack, Discord, Onshape, Fusion, TBA/Statbotics, Basic Memory, and others), run this exact 3-step decision tree. **Never silently downgrade to copy-paste without offering built-in plugins first:**
+   For **every** tool the user picked in Step 1B (Drive/Wiki, Email, Jira/Trello/GitHub Projects/ClickUp/Linear/Freedcamp, Slack/Discord, Onshape/Fusion/SolidWorks/Inventor/FreeCAD, Inventory, TBA/Statbotics, WPILib MCPs, Basic Memory), run this exact 3-step decision tree. **Never silently downgrade to copy-paste without offering built-in plugins first:**
    1. **Check and prompt for built-in plugins FIRST:** Check what native plugins, connectors, apps, or marketplace integrations your own AI tool offers:
       - Antigravity: `Customizations -> Marketplace` (GitHub, Google Drive, Google Docs, Google Sheets, Google Slides, Google Calendar, Gmail, Notion, Slack)
-      - Codex / ChatGPT: `Settings -> Apps / Connectors` (Gmail, Google Drive, Outlook, GitHub, Notion, Slack)
+      - Codex / ChatGPT: `Settings -> Apps / Connectors` (Gmail, Google Drive, Outlook, GitHub, Notion, Slack, Jira, Linear)
       - Claude (18+ Mentors and Adult Leads Only): `Settings -> Connectors`
       - VS Code, Cursor, Windsurf, Gemini CLI, OpenCode: built-in extensions, official marketplace plugins, or MCP gallery
       For every selected service where a built-in plugin exists and is not yet connected, **explicitly prompt the user right now with exact click-by-click steps to connect that built-in plugin**, and ask them to reply `"connected"` (or `"skip"` to fall back). When the user connects a built-in plugin (such as Codex Gmail/Google Drive connector or Antigravity Marketplace plugin), set that tool to `mode: "A"` in `team-hq.yaml` and **do NOT** add `google-workspace-mcp` or `ms-365-mcp-server` to `mcp_presets` (no external MCP server or OAuth keys are needed).
@@ -117,7 +125,7 @@ Before asking any team-profile questions, research FRC Team `<NUM>` thoroughly a
 ### Path B: Web-Chat-Only Fallback (No Local File Write)
 
 If running inside ChatGPT, Gemini, NotebookLM, or Claude web with no local filesystem write:
-1. Skip cloning and shell commands.
+1. Skip downloading and shell commands.
 2. Output three labeled copy-paste blocks directly in chat: `SYSTEM_INSTRUCTIONS.txt` (under 7,500 chars with Web-Chat Memory Handoff Footer), a pre-populated `TEAM_BRAIN_SNAPSHOT.md` filled with your Step 2 research, and `PLAYBOOKS.md` compiled from the selected packs.
 3. Give three brief steps to paste `SYSTEM_INSTRUCTIONS.txt` into the Project or Notebook instructions box and upload the other two files.
 
@@ -133,7 +141,7 @@ Apply any corrections directly to `knowledge/` immediately before running Step 4
 
 ## Step 4: Run the Interactive Mentor Pre-Flight Check
 
-Do not leave safety checks for later. Run both parts below before finishing the install:
+Do not leave safety checks for later. Run both parts below before moving to Step 5:
 
 ### Part A: Automatic Local Checks (Run Immediately)
 1. Run `node scripts/verify-hq.mjs` (or inspect manually if Node is not installed) to confirm zero symlinks, valid `SKILL.md` frontmatter, valid wikilinks, and zero leaked secrets, tokens, or student PII.
@@ -153,32 +161,46 @@ Ask the user to confirm the four items from `docs/MENTOR_CHECKLIST.md` that cann
 
 ---
 
-## Step 5: Ready-to-Work Handoff and Direct In-Chat Community Sharing Ask
+## Step 5: Mandatory Interactive Community Sharing Question (IMC 4191 Kind Request)
 
-**Critical rule:** Do NOT hide or bury the community sharing request inside a separate file (such as `knowledge/installation.md` or `SETUP_GUIDE.md`). Ask the user directly in your installation completion message.
+**Critical rule:** Do NOT treat this as a passive closing footnote, and do NOT bury it inside another file (such as `knowledge/installation.md` or `SETUP_GUIDE.md`). Ask this interactively BEFORE finishing the install using your agent's question UI (`ask_question`, `AskUserQuestion`, option cards, or an explicit chat turn) and wait for the user's answers before moving to Step 6.
 
-Finish with one concise completion message containing all three items below (do not tell the user to copy-paste `FIRST_MISSION.md`; the Team Brain is already live):
+Display this warm message verbatim (translated cleanly into the user's language if non-English; do NOT water it down into dry boilerplate):
 
-1. **Workspace ready:** List the detected AI tool configured, enabled packs, active adapters, pre-populated `knowledge/` files, `verify-hq.mjs` status, and Mentor Pre-Flight Check status (all 4 confirmed or `[PENDING MENTOR REVIEW]` logged in `knowledge/open-loops.md`).
+> OpenTeamHQ is a free open-source tool made by FRC Team 4191 (IMC, Inanc Mechatronics Club). Sharing that your team uses it, and sharing your wins, sponsorships, grants, materials, or assistance on our Impact Wall, helps us make the tool better and know our real community impact. This is a kind, optional request in return for this free open-source tool. Nothing personal is ever shared, including sponsor names, student names, personal emails, or private files, and you can opt out and delete your team's records anytime.
+
+Display this privacy guarantee directly underneath:
+
+> Nothing has been shared with IMC 4191 yet. Everything stays 100% local in your workspace.
+
+Then ask **BOTH** explicit interactive opt-in choices below (never omit either choice, and always display the 1-click opt-out removal link right alongside):
+
+### Choice A: Adopters List (`ADOPTERS.md`)
+- **`Yes, add Team <NUM> to ADOPTERS.md now`:** Immediately print the exact 1-click pre-filled GitHub Issue URL right in chat (using ONLY team-level non-PII fields and only the clean trailing country name for `country`):
+  ```text
+  https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=add-adopter.yml&title=%5BAdopter%5D+FRC+Team+<NUM>+(<URL_ENCODED_NAME>)&team_number=<NUM>&team_nickname=<URL_ENCODED_NAME>&country=<URL_ENCODED_COUNTRY>&packs_selected=<URL_ENCODED_PACKS>&harnesses=<URL_ENCODED_TOOLS>&user_count_bucket=<BUCKET>
+  ```
+  If `gh` CLI or GitHub MCP is authenticated, show the exact title and body preview and offer to submit it only after explicit user or mentor confirmation; otherwise the user clicks the 1-click link directly to list Team `<NUM>` on `ADOPTERS.md` and receive their team README badge.
+- **`Not now / Skip`:** Respect their choice warmly and keep everything 100% local.
+
+### Choice B: Impact Wall Win Reporting (`community/IMPACT_WALL.md`)
+- **`Yes, automatically prepare a privacy-scrubbed Impact Wall report prompt whenever we log a confirmed sponsor, grant, or material win`:** Set `impact_reminders: true` in `team-hq.yaml` (zero silent background sends; `/share-impact-win` always strips sponsor names and student PII, asks for mentor confirmation before posting, and earns a signed reciprocal International *FIRST*® Collaboration Letter from `community/COLLABORATION_LETTER_TEMPLATE.md`).
+- **`No, keep everything local with no Impact Wall prompts`:** Set `impact_reminders: false` in `team-hq.yaml` and re-run `node scripts/build-hq.mjs` (or update `AGENTS.md`).
+
+**Anytime opt-out link (display alongside Choices A and B):**
+- Teams that opt in can remove their records from `ADOPTERS.md` and `community/IMPACT_WALL.md` anytime via `https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=remove-team-data.yml`, or silence local reminders anytime by setting `impact_reminders: false` in `team-hq.yaml`.
+
+---
+
+## Step 6: Ready-to-Work Handoff
+
+After applying the user's Step 5 choices, finish with one short summary message (do not tell the user to copy-paste `FIRST_MISSION.md`; the Team Brain is already live):
+
+1. **Workspace ready:** List the detected AI tool configured, enabled packs, active adapters (including email policy and `allowed_senders` if `approved-send`), pre-populated `knowledge/` files, `verify-hq.mjs` status, Mentor Pre-Flight status (all 4 confirmed or `[PENDING MENTOR REVIEW]` logged in `knowledge/open-loops.md`), and the team's Step 5 community sharing preferences.
 2. **Try it right now (example everyday prompts):** Give 2-3 prompts tailored to their enabled packs, such as:
    - `"Draft a 150-word outreach email to a local machine shop asking for 6061 aluminum stock"`
    - `"Run weekly-check on our inbox and open loops"`
    - `"Log Saturday's community STEM demo into knowledge/outreach/events.csv"`
-3. **Ask the user directly in chat about optional community sharing (adapt into the user's language if non-English):**
-   - Share this warm, transparent explanation right in your reply: OpenTeamHQ is a free, open-source tool built by **FRC Team 4191 (IMC, İnanç Mechatronics Club)**. As a kind, strictly optional request in return for this free open-source tool, sharing that your team uses it (and later, any funding, sponsorship, grant, or material wins it helped your students organize, or any workshop assistance) helps IMC 4191 improve the tool and understand its real community impact.
-   - Display this exact privacy guarantee right in chat:
-     > Nothing has been shared with IMC 4191 yet. Everything stays 100% local in your workspace.
-   - Reassure the user plainly right there: nothing personal is ever shared (no sponsor names, no student names, no personal emails, no private files), and any team that opts in can **opt out and delete their records anytime** via `https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=remove-team-data.yml` or turn off local reminders anytime with `impact_reminders: false` in `team-hq.yaml`.
-   - Ask this direct interactive question right in chat:
-     > Would you like to add Team `<NUM>` to the OpenTeamHQ Adopters list now?
-   - Print the exact 1-click pre-filled GitHub Issue URL directly in the chat message (never buried in a separate file), using ONLY team-level non-PII fields (extract only the clean trailing country name for `country`, matching `.github/ISSUE_TEMPLATE/add-adopter.yml`):
-     ```text
-     https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=add-adopter.yml&title=%5BAdopter%5D+FRC+Team+<NUM>+(<URL_ENCODED_NAME>)&team_number=<NUM>&team_nickname=<URL_ENCODED_NAME>&country=<URL_ENCODED_COUNTRY>&packs_selected=<URL_ENCODED_PACKS>&harnesses=<URL_ENCODED_TOOLS>&user_count_bucket=<BUCKET>
-     ```
-   - **Handling the user's reply:**
-     - If the user replies `"yes"` and `gh` CLI or GitHub MCP is authenticated, you may offer to open that exact pre-filled issue ONLY after showing the full title and body preview in chat and receiving explicit user or mentor confirmation. Otherwise, the user clicks the 1-click link directly to list Team `<NUM>` on `ADOPTERS.md` and receive their team README badge.
-     - If the user replies `"no"` or `"later"`, respect their choice warmly, keep everything 100% local, and mention `impact_reminders: false` in `team-hq.yaml` if they want zero future reminders.
-   - Include one concise sentence right alongside noting that later, if OpenTeamHQ helps their students win a sponsor, grant, or in-kind material donation, they can run `/share-impact-win` to optionally share a mentor-reviewed, anonymized milestone on `community/IMPACT_WALL.md` and receive a signed International *FIRST*® Collaboration Letter (`community/COLLABORATION_LETTER_TEMPLATE.md`), with anytime removal via `remove-team-data.yml`.
 
 ---
 

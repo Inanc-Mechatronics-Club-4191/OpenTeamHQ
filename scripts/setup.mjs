@@ -3,8 +3,8 @@
  * OpenTeamHQ Optional Fallback CLI Setup (`npm run setup`)
  * Most teams install via the One-Prompt AI Installer (`INSTALL.md`).
  * Use this CLI when you prefer terminal prompts: it auto-detects local AI tool
- * folders, asks team basics, packs, and connected tools, writes `team-hq.yaml`,
- * runs `build-hq.mjs`, and prints a 1-click `ADOPTERS.md` GitHub Issue link.
+ * folders, asks team basics, packs, each tool category one by one, and optional
+ * community sharing choices, then writes `team-hq.yaml` and runs `build-hq.mjs`.
  *
  * Supports `--defaults` for non-interactive CI and verification runs.
  */
@@ -79,6 +79,7 @@ async function main() {
   const nonInteractive = process.argv.includes("--defaults") || process.argv.includes("--non-interactive");
   const cfg = loadExistingOrDefault();
   let userCountBucket = "";
+  let wantsAdopterNow = false;
 
   console.log("==================================================================");
   console.log("  OpenTeamHQ, by IMC 4191: Optional Fallback CLI Setup (MIT)");
@@ -153,10 +154,12 @@ async function main() {
         cfg.ai.model_tier = modelTier;
       }
 
-      console.log("\n4) Existing Tools to Connect (Modes: A=Live MCP, B=Local Sync/CLI, C=Copy-Paste/Drop)");
+      console.log("\n4) Existing Tools to Connect (One Category at a Time; Modes: A=Plugin/MCP, B=Local Sync/Helper, C=Copy-Paste)");
+
+      console.log("\n   4.1) Cloud Drive, Docs, or Wiki");
       cfg.adapters.knowledge.provider = await ask(
         rl,
-        "   Knowledge backend (git-markdown | obsidian | basic-memory | notion | google-drive | onedrive | nextcloud)",
+        "   Knowledge / wiki (git-markdown | obsidian | basic-memory | notion | google-drive | onedrive | nextcloud)",
         cfg.adapters.knowledge.provider
       );
       cfg.adapters.drive.provider = await ask(
@@ -166,9 +169,10 @@ async function main() {
       );
       cfg.adapters.drive.mode = (await ask(rl, "   Drive mode (A | B | C)", cfg.adapters.drive.mode)).toUpperCase();
 
+      console.log("\n   4.2) Email Provider and Sending Mode");
       cfg.adapters.email.provider = await ask(
         rl,
-        "   Email client (gmail | outlook | imap-thunderbird | manual)",
+        "   Email provider (gmail | outlook | imap-thunderbird | manual)",
         cfg.adapters.email.provider
       );
       cfg.adapters.email.mode = (await ask(rl, "   Email mode (A | B | C)", cfg.adapters.email.mode)).toUpperCase();
@@ -204,36 +208,67 @@ async function main() {
         cfg.adapters.email.policy = "draft-only";
       }
 
+      console.log("\n   4.3) Task Management and Team Chat");
+      cfg.adapters.tasks.provider = await ask(
+        rl,
+        "   Task tracker (markdown-open-loops | jira | trello | github-projects | clickup | linear | freedcamp | asana | monday)",
+        cfg.adapters.tasks.provider
+      );
       cfg.adapters.chat.provider = await ask(
         rl,
         "   Team chat (discord | slack | whatsapp-manual | remind-manual | none)",
         cfg.adapters.chat.provider
       );
-      cfg.adapters.tasks.provider = await ask(
+
+      console.log("\n   4.4) 3D CAD Software");
+      cfg.adapters.cad.provider = await ask(
         rl,
-        "   Task tracker (markdown-open-loops | github-projects | trello | jira | clickup | linear | freedcamp)",
-        cfg.adapters.tasks.provider
+        "   3D CAD software (onshape | solidworks | fusion | inventor | freecad | creo | none)",
+        cfg.adapters.cad.provider
       );
-      if (cfg.packs["cad-mechanical"]) {
-        cfg.adapters.cad.provider = await ask(
-          rl,
-          "   3D CAD software (onshape | solidworks | fusion | inventor | freecad | creo | none)",
-          cfg.adapters.cad.provider
-        );
+      if (cfg.adapters.cad.provider !== "none") {
         cfg.adapters.cad.mode = (await ask(rl, "   CAD mode (A | B | C)", cfg.adapters.cad.mode)).toUpperCase();
       }
-      if (cfg.packs["inventory-procurement"]) {
-        cfg.adapters.inventory.provider = await ask(
-          rl,
-          "   Inventory tool (csv-in-git | google-sheets | excel | cheesy-parts | orders-frctools | snipe-it)",
-          cfg.adapters.inventory.provider
-        );
-      }
 
-      console.log("\n5) Local Impact Sharing Reminders");
+      console.log("\n   4.5) Inventory, Scouting, and Robot Code Tools");
+      cfg.adapters.inventory.provider = await ask(
+        rl,
+        "   Inventory tool (csv-in-git | google-sheets | excel | cheesy-parts | orders-frctools | snipe-it)",
+        cfg.adapters.inventory.provider
+      );
+      cfg.adapters.frc_data.provider = await ask(
+        rl,
+        "   Scouting / FRC data (tba-statbotics | manual | none)",
+        cfg.adapters.frc_data.provider
+      );
+
+      console.log("\n5) Optional Community Sharing (Kind Request from IMC 4191)");
+      console.log(
+        "   OpenTeamHQ is a free open-source tool made by FRC Team 4191 (IMC, Inanc Mechatronics Club)."
+      );
+      console.log(
+        "   Sharing that your team uses it, and sharing your wins, sponsorships, grants, materials, or"
+      );
+      console.log(
+        "   assistance on our Impact Wall, helps us make the tool better and know our real community impact."
+      );
+      console.log(
+        "   This is a kind, optional request in return for this free open-source tool. Nothing personal is"
+      );
+      console.log(
+        "   ever shared, including sponsor names, student names, personal emails, or private files, and"
+      );
+      console.log("   you can opt out and delete your team's records anytime.");
+      console.log("   Nothing has been shared with IMC 4191 yet. Everything stays 100% local in your workspace.\n");
+
+      wantsAdopterNow = await askYesNo(
+        rl,
+        `   A) Add Team ${cfg.team.number} to ADOPTERS.md now? (prints a 1-click pre-filled GitHub Issue link)`,
+        false
+      );
       cfg.impact_reminders = await askYesNo(
         rl,
-        "   Show a local-only reminder (max once/30d) when you confirm OpenTeamHQ-assisted sponsor wins? (Zero auto-sending)",
+        "   B) Prepare a privacy-scrubbed Impact Wall report prompt whenever we log a confirmed sponsor, grant, or material win?",
         cfg.impact_reminders
       );
     } finally {
@@ -247,13 +282,23 @@ async function main() {
 
   const adopterUrl = buildAdopterIssueUrl(result.config, { userCountBucket });
   console.log("\n==================================================================");
-  console.log("  Setup complete. Next step: open docs/MENTOR_CHECKLIST.md and FIRST_MISSION.md");
+  console.log("  Setup complete. Next step: open docs/MENTOR_CHECKLIST.md and SETUP_GUIDE.md");
   console.log("==================================================================");
   console.log("  Nothing has been shared with IMC 4191 yet. Everything stays 100% local in your workspace.");
   console.log("");
-  console.log("  Optional: add your team to ADOPTERS.md and claim a README badge:");
-  console.log(`  ${adopterUrl}`);
-  console.log("  (Later, run /share-impact-win to share verified wins on community/IMPACT_WALL.md.)");
+  if (wantsAdopterNow || nonInteractive) {
+    console.log("  Add your team to ADOPTERS.md and claim a README badge (1-click pre-filled issue):");
+    console.log(`  ${adopterUrl}`);
+  } else {
+    console.log("  Skipped ADOPTERS.md for now. You can add your team anytime via:");
+    console.log(`  ${adopterUrl}`);
+  }
+  console.log(
+    `  Impact Wall win prompts: ${result.config.impact_reminders ? "ENABLED (local-only, mentor-reviewed via /share-impact-win)" : "DISABLED (impact_reminders: false)"}`
+  );
+  console.log(
+    "  Opt out / delete records anytime: https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=remove-team-data.yml"
+  );
   console.log("==================================================================\n");
 }
 
