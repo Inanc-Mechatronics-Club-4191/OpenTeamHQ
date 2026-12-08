@@ -12,12 +12,12 @@ Run through this checklist before inviting students into your team's OpenTeamHQ 
 ## 2. Permissions and approval boundaries (3 minutes)
 
 - [ ] **Keep AI clients in `default` (ask-before-write) permission mode.** Do not enable unattended auto-approve execution on student machines.
-- [ ] **Confirm email stays `draft-only` in `team-hq.yaml`.** AI tools can research and write drafts (Mode C copy-paste, `.eml` files, or draft folders), while humans review and send every message.
+- [ ] **Confirm your email sending policy in `team-hq.yaml`.** Keep `adapters.email.policy: "draft-only"` (default: AI writes drafts only and humans send manually) OR, if your team opts into `policy: "approved-send"`, confirm `adapters.email.allowed_senders` lists the exact authorized roles (such as `["mentors"]` or `["mentors", "pr-lead"]`) matching `knowledge/people/roles.md`. Even under `approved-send`, every send requires exact `To`/`CC`/`Subject`/`Body`/`Attachments` review by an authorized role, and scheduled/unattended runs always stay strictly `draft-only`.
 - [ ] **Review the "Alone vs. Ask Mentor First" boundaries with student captains:**
 
 | Students can do independently | Requires explicit mentor approval first |
 | :--- | :--- |
-| Log meeting notes, outreach events, and shop inventory counts (`knowledge/`, `raw/`) | Sending **any** email or DM to a sponsor, donor, press contact, legislator, or school official |
+| Log meeting notes, outreach events, and shop inventory counts (`knowledge/`, `raw/`) | Sending **any** email or DM to a sponsor, donor, press contact, legislator, or school official (manual send under `draft-only`, or explicit approval by an authorized role in `allowed_senders` under opt-in `approved-send`) |
 | Research local companies, grants, and competition opponents (TBA/Statbotics) | Making financial commitments, signing grant applications, or placing purchase orders (`purchase-request`) |
 | Draft sponsor packets, social captions, pit sheets, and *FIRST* Impact outlines | Publishing website edits, public GitHub repos, Chief Delphi posts, or external social posts |
 | Run read-only `memory-lint`, `inventory-audit`, `cad-design-review`, and `match-log-triage` | Changing robot CAN IDs, safety/disable behavior, autonomous routines, or merging main robot code |

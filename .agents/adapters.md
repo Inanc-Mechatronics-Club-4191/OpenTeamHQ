@@ -15,4 +15,4 @@
 
 - **Configured MCP Presets:** _None configured (using built-in AI tool plugins and/or zero-dependency Mode B/C workflows)_
 - **Fallback Guarantee:** If a Mode A connector is unavailable or blocked by school IT, fall back to Mode B (local script or sync) or Mode C (copy-paste or `raw/` drop) so students keep working.
-- **Draft-Only Invariant:** External messages, public posts, and purchases require explicit student and mentor sign-off in every mode.
+- **Approval Gate Invariant:** External messages, public posts, and purchases require explicit authorized sign-off in every mode. Scheduled or unattended runs ALWAYS stay strictly `draft-only`, and `imap_draft_sync.py` stays physically draft-only (live sending runs only via a connected native mail plugin or Mode A MCP under `approved-send`).

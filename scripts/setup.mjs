@@ -168,10 +168,30 @@ async function main() {
 
       cfg.adapters.email.provider = await ask(
         rl,
-        "   Email client (gmail | outlook | imap-thunderbird | manual) [always draft-only]",
+        "   Email client (gmail | outlook | imap-thunderbird | manual)",
         cfg.adapters.email.provider
       );
       cfg.adapters.email.mode = (await ask(rl, "   Email mode (A | B | C)", cfg.adapters.email.mode)).toUpperCase();
+      const emailPolicyInput = (
+        await ask(
+          rl,
+          "   Email sending policy (draft-only [default] | approved-send [opt-in]; scheduled runs always draft-only)",
+          cfg.adapters.email.policy
+        )
+      ).toLowerCase();
+      cfg.adapters.email.policy = emailPolicyInput === "approved-send" ? "approved-send" : "draft-only";
+      if (cfg.adapters.email.policy === "approved-send") {
+        const senderInput = await ask(
+          rl,
+          "   Roles/subteams allowed to approve and send emails (comma-separated, e.g. mentors, captain, pr-lead)",
+          (cfg.adapters.email.allowed_senders || ["mentors"]).join(", ")
+        );
+        const parsedSenders = senderInput
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        cfg.adapters.email.allowed_senders = parsedSenders.length > 0 ? parsedSenders : ["mentors"];
+      }
 
       cfg.adapters.chat.provider = await ask(
         rl,

@@ -40,7 +40,7 @@ Ask these three compact inputs together in one short message, in the language th
 2. **Subteam packs and offline add-ons:** `core` is always included. Pick any of: `pr-sponsors` (flagship), `impact-outreach`, `cad-mechanical`, `inventory-procurement`, `strategy-scouting`, `software-controls`; whether to keep local offline HTML tools `addons/equipment-catalog/` or `addons/sponsor-a-part/`; and whether another subteam uses a second AI tool that needs config bridges too.
 3. **Existing tools to connect (Mode A native connector/MCP, Mode B built-in local helper/sync, or Mode C copy-paste):**
    - Drive or wiki: plain Git Markdown, Obsidian, Google Drive (native connector, `google-workspace-mcp`, `gws`, or Drive Desktop), OneDrive (native connector, `ms-365-mcp-server`, or OneDrive Desktop), Notion, Nextcloud, or Basic Memory
-   - Email (always draft-only with YPP two-deep mentor CC): Gmail (native connector, `google-workspace-mcp`/`gws`, built-in `adapters/email/imap_draft_sync.py` with App Password, or `gmail-apps-script-draft-helper.gs`), Outlook (native connector, `ms-365-mcp-server`, or `adapters/email/make-eml-draft.mjs`), Thunderbird/IMAP (`imap_draft_sync.py` or `make-eml-draft.mjs`), or copy-paste draft cards
+   - Email (with YPP two-deep mentor CC): Gmail (native connector, `google-workspace-mcp`/`gws`, built-in `adapters/email/imap_draft_sync.py` with App Password, or `gmail-apps-script-draft-helper.gs`), Outlook (native connector, `ms-365-mcp-server`, or `adapters/email/make-eml-draft.mjs`), Thunderbird/IMAP (`imap_draft_sync.py` or `make-eml-draft.mjs`), or copy-paste draft cards. Also ask whether they want **`draft-only` (default)** or opt-in **`approved-send`** (and if `approved-send`, which roles or subteams are allowed to approve and send emails, such as mentors only [recommended], mentors + captains, mentors + PR/sponsorship leads, or custom roles; note that scheduled runs always stay `draft-only`).
    - Chat, tasks, CAD, inventory, scouting: `knowledge/open-loops.md`, Discord, Slack, WhatsApp (sanitized manual digest), GitHub Projects, Trello/Jira/ClickUp/Freedcamp; Onshape/SolidWorks/Fusion/Inventor/FreeCAD/Creo; CSV/Sheets/Excel/`cheesy-parts`/`orders.frctools.com`; offline Statbotics/TBA (`adapters/frc/frc_fetch.py`) or community MCP presets from `adapters/mcp-presets.json`
 
 ---
@@ -78,7 +78,8 @@ Before asking any team-profile questions, research FRC Team `<NUM>` thoroughly a
    - **Warn the user clearly:** When pushing to GitHub, create a **PRIVATE** repository so sponsor contacts, budgets, and internal notes stay private.
 
 2. **Write `team-hq.yaml` and trim unselected optional folders:**
-   - Write `team-hq.yaml` with the auto-detected AI tool ID (plus any optional second tool requested in Step 1), detected `model_tier`, verified team details, enabled packs, add-ons, adapters (always keep `adapters.email.policy: "draft-only"`), selected `mcp_presets`, and `impact_reminders: true` (local-only, opt-out anytime).
+   - Write `team-hq.yaml` with the auto-detected AI tool ID (plus any optional second tool requested in Step 1), detected `model_tier`, verified team details, enabled packs, add-ons, adapters, selected `mcp_presets`, and `impact_reminders: true` (local-only, opt-out anytime).
+   - **Configure email sending policy cleanly:** Set `adapters.email.policy` to `"draft-only"` (default) or opt-in `"approved-send"` based on the user's answer. If the user chose `"approved-send"`, explicitly confirm **who is allowed to approve and send emails** (for example: mentors only [recommended], mentors + captains, mentors + PR/sponsorship leads, or custom roles/subteams) and record those roles in BOTH `adapters.email.allowed_senders` in `team-hq.yaml` AND `knowledge/people/roles.md` (note that live sending works only with a connected native mail plugin or Mode A MCP, and scheduled runs always stay `draft-only`).
    - Remove unselected `packs/<disabled>/` and unselected `addons/<disabled>/` folders if the user asked for a minimal workspace. Always keep `packs/core/`.
 
 3. **Connect your selected tools (Built-In Plugins First, Then Exact Key Setup):**
@@ -130,7 +131,7 @@ Do not leave safety checks for later. Run both parts below before finishing the 
 
 ### Part A: Automatic Local Checks (Run Immediately)
 1. Run `node scripts/verify-hq.mjs` (or inspect manually if Node is not installed) to confirm zero symlinks, valid `SKILL.md` frontmatter, valid wikilinks, and zero leaked secrets, tokens, or student PII.
-2. Verify `team-hq.yaml` enforces `policy: "draft-only"` on `adapters.email` and has valid `shared_workstation_attribution` and `impact_reminders` settings.
+2. Verify `team-hq.yaml` has a valid `adapters.email.policy` (`"draft-only"`, OR `"approved-send"` with a non-empty `adapters.email.allowed_senders` list matching `knowledge/people/roles.md`) and valid `shared_workstation_attribution` and `impact_reminders` settings.
 3. Verify `.gitignore` blocks `.env*`, `*token*`, `*.key`, and `raw/private/`.
 4. Verify `AGENTS.md` includes the mentor approval gates, *FIRST*® AI attribution, FRC R303, and E301/R707.
 

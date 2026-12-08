@@ -1098,7 +1098,7 @@ description: Draft personalized, authentic student-voiced sponsor emails, follow
 
 # Sponsor Outreach Drafts (`sponsor-outreach-drafts`)
 
-Use this skill to draft cold outreach, renewal letters, follow-ups, thank-you notes, and in-kind material or equipment requests. Every draft stays draft-only until a mentor approves the exact message.
+Use this skill to draft cold outreach, renewal letters, follow-ups, thank-you notes, and in-kind material or equipment requests. Every message starts as a draft and follows `adapters.email.policy` in `team-hq.yaml` (`draft-only` by default, or opt-in `approved-send` with explicit confirmation from an authorized role in `adapters.email.allowed_senders`).
 
 ## Step 1: Pre-Draft Verification
 
@@ -1141,18 +1141,23 @@ Before showing the draft, run a quick internal pass over your text: zero banned 
 - Create the draft via `mail.draft(to, cc, subject, body, attachments)` from `.agents/adapters.md` (draft folder, `.eml` draft via `adapters/email/make-eml-draft.mjs`, or copy-paste card in `knowledge/comms/drafts/`).
 - **YPP Two-Deep Communications Rule:** Every external student email MUST include the lead mentor or official team role mailbox (`info@teamXXXX.org` or `mentors@teamXXXX.org`) in `CC:` so no private 1-on-1 youth-to-adult thread occurs. Keep personal student phone numbers and home addresses out of email signatures.
 
-## Step 4: Exact-Action Mentor Approval Gate
+## Step 4: Email Policy and Exact-Action Approval Gate
 
-Never auto-send emails, submit web forms, or commit sponsor benefits, dollar amounts, or delivery dates. Present the exact proposed action for mentor review:
+Check `adapters.email.policy` and `adapters.email.allowed_senders` in `team-hq.yaml` alongside `knowledge/people/roles.md`:
+- **`draft-only` (default):** Prepare and save drafts only. Never send emails from the AI tool.
+- **`approved-send` (opt-in):** Prepare the draft first, show the complete exact preview below (preserving YPP two-deep adult CC), verify the approver matches a role or subteam listed in `adapters.email.allowed_senders` (mapped in `knowledge/people/roles.md`), and send via the connected live mail plugin or Mode A MCP ONLY after that authorized person gives explicit send confirmation for that exact draft.
+- **Hard limits in every mode:** Never bulk-send without reviewing each recipient and message. Never send during unattended or scheduled runs (scheduled runs always stay `draft-only`). Never auto-submit web forms or commit sponsor benefits, dollar amounts, or delivery dates.
+
+Always present the exact proposed action for review:
 - **From:** Official team mailbox
 - **To:** Exact recipient address(es) and role
 - **CC:** Student owner + mentor or official team CC (YPP two-deep)
 - **Subject:** Exact subject line
 - **Body:** Complete verbatim text
 - **Attachments:** Exact filename(s) and verified version (e.g., `TeamXXXX-2027-Sponsor-Packet.pdf`)
-- **Scope:** Prior batch approval covers only that exact named batch, recipients, text, and attachment. Negotiations, dollar figures, contracts, and ambiguous replies require individual mentor approval.
+- **Scope:** Any prior batch approval covers only that exact named batch, recipients, text, and attachment. Negotiations, dollar figures, contracts, and ambiguous replies require individual mentor approval.
 
-After the mentor approves and an authorized sender sends the email, verify the sent message and attachment in Sent, then update `knowledge/sponsors/pipeline.csv` to `stage = sent` with `last_contact_date` and `next_action_date`.
+After an authorized sender sends the approved message (manually under `draft-only`, or via live mail plugin / Mode A MCP after explicit confirmation under `approved-send`), verify the sent message and attachment in Sent, then update `knowledge/sponsors/pipeline.csv` to `stage = sent` with `last_contact_date` and `next_action_date`.
 
 ---
 ## PLAYBOOK: sponsor-pipeline
@@ -1296,7 +1301,7 @@ Consult `.agents/adapters.md` and `knowledge/comms/source-map.md`, reading only 
 
 ## Step 2: Prepare Reversible Work First
 
-Before presenting the briefing, prepare whatever reversible drafts are already supported by verified evidence (such as a sponsor reply draft, a meeting agenda, a vendor price comparison, or an updated open-loop checklist) and link to the prepared file path. Never send emails, spend money, submit forms, or publish externally.
+Before presenting the briefing, prepare whatever reversible drafts are already supported by verified evidence (such as a sponsor reply draft, a meeting agenda, a vendor price comparison, or an updated open-loop checklist) and link to the prepared file path. Recurring or scheduled `weekly-check` runs ALWAYS stay strictly `draft-only`, even when `adapters.email.policy` is set to `approved-send` in `team-hq.yaml`. Prepare drafts for authorized review; never dispatch unattended emails, spend money, submit forms, or publish externally.
 
 ## Step 3: Format the Briefing (Max 3 Ranked Decisions)
 

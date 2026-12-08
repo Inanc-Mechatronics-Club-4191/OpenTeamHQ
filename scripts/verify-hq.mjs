@@ -75,8 +75,15 @@ function checkTeamHqYaml() {
   try {
     const cfg = parseTeamHqYaml(fs.readFileSync(cfgPath, "utf8"));
     if (!cfg.team.number) errors.push("team-hq.yaml: team.number is required");
-    if (cfg.adapters.email.policy !== "draft-only") {
-      errors.push("team-hq.yaml: adapters.email.policy must be 'draft-only'");
+    const emailPolicy = cfg.adapters.email.policy;
+    if (emailPolicy !== "draft-only" && emailPolicy !== "approved-send") {
+      errors.push(`team-hq.yaml: adapters.email.policy must be 'draft-only' or 'approved-send' (got '${emailPolicy}')`);
+    }
+    if (emailPolicy === "approved-send") {
+      const senders = cfg.adapters.email.allowed_senders;
+      if (!Array.isArray(senders) || senders.length === 0) {
+        errors.push("team-hq.yaml: adapters.email.allowed_senders must be a non-empty list when policy is 'approved-send'");
+      }
     }
     if (!Array.isArray(cfg.ai.harnesses) || cfg.ai.harnesses.length === 0) {
       errors.push("team-hq.yaml: ai.harnesses must contain at least one AI tool");

@@ -1,4 +1,4 @@
-# OpenTeamHQ — Single Team Configuration Manifest
+# OpenTeamHQ: Single Team Configuration Manifest
 # Edit this file or run `npm run setup`, then run `npm run build`.
 
 schema_version: 1
@@ -44,7 +44,9 @@ adapters:
   email:
     provider: "gmail"
     mode: "C"
-    policy: "draft-only"
+    policy: "draft-only"          # draft-only (default) | approved-send (opt-in; requires exact preview + authorized approver)
+    allowed_senders:              # Used when policy is approved-send (e.g. mentors, captain, pr-lead); scheduled runs always stay draft-only
+      - mentors
   chat:
     provider: "discord"
     mode: "C"

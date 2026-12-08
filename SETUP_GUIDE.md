@@ -20,7 +20,7 @@ Keep your AI tool permission preset on Default / Ask-Before-Write. Never enable 
 ## Step 3: Connect your selected tools
 - **Active Packs:** `core`, `pr-sponsors`, `impact-outreach`, `cad-mechanical`, `inventory-procurement`, `strategy-scouting`, `software-controls`
 - **Active Add-Ons:** `addons/equipment-catalog`
-- **Gmail (Mode C, Draft-Only):** Save reviewed drafts in `knowledge/comms/drafts/` to paste into Gmail. Whenever you want direct Inbox/Sent sync and native Gmail Draft saving, switch `adapters.email.mode` to `A` (built-in plugin or `google-workspace-mcp`) or `B` (`adapters/email/imap_draft_sync.py` or `adapters/email/gmail-apps-script-draft-helper.gs`).
+- **Gmail (Mode C, Draft-Only):** Save reviewed drafts in `knowledge/comms/drafts/` to paste into Gmail. Switch `adapters.email.mode` to `A` (built-in plugin or `google-workspace-mcp`) or `B` (`adapters/email/imap_draft_sync.py` or `adapters/email/gmail-apps-script-draft-helper.gs`) whenever you want direct mailbox access.
 - **Google Drive:** Drop exported summaries into `knowledge/sources/`, use Google Drive Desktop sync (Mode B), or enable your AI tool's built-in Google Drive plugin (Mode A).
 - **3D CAD (onshape):** Drop exported `bom.csv`, `specs.md`, and PNG views into `raw/cad/<subsystem>/` (see `adapters/cad/README.md`). Students own all CAD design; AI assists with BOMs, rule checklists, and documentation.
 - **Competition Scouting (Offline Pit Mode):** Before entering the venue, run `python adapters/frc/frc_fetch.py --event <EVENT_KEY> --team 0000` to cache Statbotics (and TBA if `TBA_API_KEY` is set) into `knowledge/sources/frc/`. Per FRC E301 / R707, never set up team Wi-Fi routers or hotspots inside competition venues.

@@ -24,7 +24,7 @@
 
 ## Non-negotiable rules
 
-- **Mentor approval first:** Never send an email or DM automatically; every external message stops for mentor review.
+- **Email approval gate:** Email defaults to `draft-only` (AI saves drafts, humans send). If your team opted into `approved-send`, only roles listed in `adapters.email.allowed_senders` (such as mentors or PR leads) may approve sending after reviewing the exact `To`, `CC`, `Subject`, `Body`, and `Attachments`; scheduled runs always stay `draft-only`.
 - **YPP two-deep CC:** Copy a lead mentor or official team role address (`info@teamXXXX.org`) on every external email.
 - **Zero student PII:** Never commit student personal phone numbers, home addresses, or private emails into Git.
 - **Zero telemetry:** Nothing in your ledger leaves your repo unless you and your mentor choose to run `share-impact-win` (which strips sponsor names and PII before previewing).

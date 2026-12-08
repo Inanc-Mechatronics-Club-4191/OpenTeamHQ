@@ -117,7 +117,7 @@ export const DEFAULT_CONFIG = {
   adapters: {
     knowledge: { provider: "git-markdown", mode: "B" },
     drive: { provider: "google-drive", mode: "C" },
-    email: { provider: "gmail", mode: "C", policy: "draft-only" },
+    email: { provider: "gmail", mode: "C", policy: "draft-only", allowed_senders: ["mentors"] },
     chat: { provider: "discord", mode: "C" },
     tasks: { provider: "markdown-open-loops", mode: "C" },
     cad: { provider: "onshape", mode: "C" },
@@ -288,8 +288,17 @@ export function normalizeConfig(input = {}) {
       }
     }
   }
-  // Always enforce draft-only email policy
-  cfg.adapters.email.policy = "draft-only";
+  // Normalize email sending policy & allowed_senders (draft-only default | approved-send opt-in)
+  cfg.adapters.email.policy = String(input.adapters?.email?.policy ?? "draft-only").trim() || "draft-only";
+  if (Array.isArray(input.adapters?.email?.allowed_senders)) {
+    cfg.adapters.email.allowed_senders = input.adapters.email.allowed_senders
+      .map((r) => String(r).trim())
+      .filter(Boolean);
+  } else if (cfg.adapters.email.policy === "approved-send" && !Array.isArray(cfg.adapters.email.allowed_senders)) {
+    cfg.adapters.email.allowed_senders = [];
+  } else if (!Array.isArray(cfg.adapters.email.allowed_senders)) {
+    cfg.adapters.email.allowed_senders = ["mentors"];
+  }
 
   if (Array.isArray(input.mcp_presets)) {
     cfg.mcp_presets = input.mcp_presets.map((p) => String(p).trim()).filter(Boolean);
@@ -315,8 +324,19 @@ export function stringifyTeamHqYaml(rawConfig) {
     .join("\n");
   const adapterLines = Object.entries(cfg.adapters)
     .map(([domain, val]) => {
-      const extra = val.policy ? `\n    policy: ${q(val.policy)}` : "";
-      return `  ${domain}:\n    provider: ${q(val.provider)}\n    mode: ${q(val.mode)}${extra}`;
+      const lines = [`  ${domain}:`, `    provider: ${q(val.provider)}`, `    mode: ${q(val.mode)}`];
+      if (val.policy) lines.push(`    policy: ${q(val.policy)}`);
+      if (domain === "email" && Array.isArray(val.allowed_senders)) {
+        if (val.allowed_senders.length === 0) {
+          lines.push("    allowed_senders: []");
+        } else {
+          lines.push("    allowed_senders:");
+          for (const senderRole of val.allowed_senders) {
+            lines.push(`      - ${senderRole}`);
+          }
+        }
+      }
+      return lines.join("\n");
     })
     .join("\n");
   const mcpBlock =
@@ -416,28 +436,37 @@ export function renderAdaptersMd(rawConfig) {
 
   const emailProvider = cfg.adapters.email.provider;
   const emailMode = cfg.adapters.email.mode;
+  const emailPolicy = cfg.adapters.email.policy;
+  const allowedSenders = Array.isArray(cfg.adapters.email.allowed_senders) ? cfg.adapters.email.allowed_senders : [];
+  const isApprovedSend = emailPolicy === "approved-send";
+  const policyTag = isApprovedSend
+    ? `**approved-send**; approvers: ${allowedSenders.map((r) => `\`${r}\``).join(", ") || "_none_"}`
+    : "**draft-only**";
+  const sendSafetySuffix = isApprovedSend
+    ? `Approved-send requires exact To/CC/Subject/Body/Attachments preview + verification against allowed_senders (${allowedSenders.join(", ")}) + explicit per-send confirmation; YPP two-deep CC required; scheduled runs ALWAYS draft-only`
+    : "NEVER auto-send; always include YPP two-deep mentor CC";
   const isImapCapable = ["gmail", "imap", "imap-thunderbird"].includes(emailProvider);
 
-  let emailModeLabel = `${modeDesc[emailMode] || emailMode} (**draft-only**)`;
-  let mailContract = "NEVER auto-send; always include YPP two-deep mentor CC. See `adapters/email-comms.md`";
+  let emailModeLabel = `${modeDesc[emailMode] || emailMode} (${policyTag})`;
+  let mailContract = `${sendSafetySuffix}. See \`adapters/email-comms.md\``;
   if (emailMode === "A" && emailProvider === "gmail") {
     if (hasGoogleMcp) {
-      mailContract = "Uses configured Google Workspace MCP/CLI preset (`google-workspace-mcp` / `gws`). NEVER auto-send; include YPP two-deep mentor CC";
+      mailContract = `Uses configured Google Workspace MCP/CLI preset (\`google-workspace-mcp\` / \`gws\`). ${sendSafetySuffix}`;
     } else {
-      emailModeLabel = "Mode A (Built-in AI tool plugin / native connector; **draft-only**)";
-      mailContract = "Uses your AI tool's built-in Gmail plugin (no extra MCP server or OAuth keys needed). NEVER auto-send; include YPP two-deep mentor CC";
+      emailModeLabel = `Mode A (Built-in AI tool plugin / native connector; ${policyTag})`;
+      mailContract = `Uses your AI tool's built-in Gmail plugin (no extra MCP server or OAuth keys needed). ${sendSafetySuffix}`;
     }
   } else if (emailMode === "A" && emailProvider === "outlook") {
     if (hasMs365Mcp) {
-      mailContract = "Uses configured `ms-365-mcp-server` (`--org-mode`). NEVER auto-send; include YPP two-deep mentor CC";
+      mailContract = `Uses configured \`ms-365-mcp-server\` (\`--org-mode\`). ${sendSafetySuffix}`;
     } else {
-      emailModeLabel = "Mode A (Built-in AI tool plugin / native connector; **draft-only**)";
-      mailContract = "Uses your AI tool's built-in Outlook plugin (no extra MCP server or OAuth keys needed). NEVER auto-send; include YPP two-deep mentor CC";
+      emailModeLabel = `Mode A (Built-in AI tool plugin / native connector; ${policyTag})`;
+      mailContract = `Uses your AI tool's built-in Outlook plugin (no extra MCP server or OAuth keys needed). ${sendSafetySuffix}`;
     }
   } else if (emailMode === "B" && isImapCapable) {
-    mailContract = "Run `python adapters/email/imap_draft_sync.py check` / `draft` (stdlib only, no send capability) or `gmail-apps-script-draft-helper.gs` for locked Google Workspace. Include YPP two-deep mentor CC";
+    mailContract = "Run `python adapters/email/imap_draft_sync.py check` / `draft` (physically draft-only; live sending runs only via connected native mail plugin or Mode A MCP) or `gmail-apps-script-draft-helper.gs` for locked Google Workspace. Include YPP two-deep mentor CC";
   } else if (emailMode === "B" && emailProvider === "outlook") {
-    mailContract = "Run `node adapters/email/make-eml-draft.mjs` (`.eml` draft with `X-Unsent: 1`; New Outlook >= `1.2026.105.100+`). NEVER auto-send; include YPP two-deep mentor CC";
+    mailContract = "Run `node adapters/email/make-eml-draft.mjs` (`.eml` draft with `X-Unsent: 1`; New Outlook >= `1.2026.105.100+`; live sending runs only via connected native mail plugin or Mode A MCP). Include YPP two-deep mentor CC";
   }
 
   let driveModeLabel = modeDesc[cfg.adapters.drive.mode] || cfg.adapters.drive.mode;
@@ -496,13 +525,19 @@ ${table}
 
 - **Configured MCP Presets:** ${presetLine}
 - **Fallback Guarantee:** If a Mode A connector is unavailable or blocked by school IT, fall back to Mode B (local script or sync) or Mode C (copy-paste or \`raw/\` drop) so students keep working.
-- **Draft-Only Invariant:** External messages, public posts, and purchases require explicit student and mentor sign-off in every mode.
+- **Approval Gate Invariant:** External messages, public posts, and purchases require explicit authorized sign-off in every mode. Scheduled or unattended runs ALWAYS stay strictly \`draft-only\`, and \`imap_draft_sync.py\` stays physically draft-only (live sending runs only via a connected native mail plugin or Mode A MCP under \`approved-send\`).
 ${imapSnippet}`;
 }
 
 export function renderAgentsMd(rawConfig) {
   const cfg = normalizeConfig(rawConfig);
   const enabledPacks = getEnabledPacks(cfg);
+  const emailPolicy = cfg.adapters.email.policy;
+  const allowedSenders = Array.isArray(cfg.adapters.email.allowed_senders) ? cfg.adapters.email.allowed_senders : [];
+  const emailPolicyRule =
+    emailPolicy === "approved-send"
+      ? `Email uses opt-in \`approved-send\` (authorized approvers: ${allowedSenders.map((r) => `\`${r}\``).join(", ") || "mentors"} in \`team-hq.yaml\` and \`knowledge/people/roles.md\`): draft first, show exact \`To\`, \`CC\` (with YPP two-deep adult CC), \`Subject\`, \`Body\`, and \`Attachments\`, verify the approver is in \`allowed_senders\`, and send via connected native mail plugin or Mode A MCP only after explicit per-message confirmation. Scheduled or unattended runs ALWAYS stay \`draft-only\`; \`imap_draft_sync.py\` stays physically draft-only.`
+      : `Email uses \`draft-only\` (default): prepare and save drafts for human and mentor review, and never send automatically.`;
   const attributionRule = cfg.team.shared_workstation_attribution
     ? `- **Shared Workstation Attribution (ON):** At the start of a session on a shared shop or lab computer, ask \`"Who is working right now? (First name / Subteam)"\` and stamp drafts and notes as \`[Name / Subteam]\`. Never share personal consumer AI logins.`
     : `- **Workstation Attribution:** Stamp meeting digests, decisions, and drafts with \`[First Name / Subteam]\` (never full student names or personal emails).`;
@@ -531,7 +566,7 @@ ${attributionRule}
 ## 2. Non-Negotiable Guardrails
 1. **Student Ownership and *FIRST*® Integrity:** Students own every technical design, build decision, and final written word. AI organizes notes, runs checklists, and prepares drafts. Follow *FIRST*® AI attribution rules (disclose AI assistance clearly; never ghostwrite student essays).
 2. **FRC Rules Compliance:** Flag pre-Kickoff robot code or CAD reuse under R303 (must be public). At competition venues, enforce E301 / R707 (never set up team Wi-Fi routers or hotspots; use pre-synced offline caches).
-3. **Mentor Exact-Action Approval Gate:** Stop and request explicit student and mentor sign-off before sending emails, posting publicly, deploying websites, submitting grants, or spending money. Every email workflow stays draft-only.
+3. **Mentor Exact-Action Approval Gate:** Stop and request explicit authorized sign-off before posting publicly, deploying websites, submitting grants, or spending money. ${emailPolicyRule}
 4. **Youth Privacy and Zero-PII (YPP / COPPA / FERPA / GDPR / KVKK):** Never write student last names, phone numbers, personal emails, home addresses, private DMs, or API tokens into \`knowledge/\`, \`raw/\`, or Git. Include YPP two-deep adult CC on all external outreach.
 5. **13+ Student-Safe AI Policy:** Do not require 18+-only services (such as Anthropic Claude or free Google AI Studio API keys) for under-18 students. Never send sponsor or team data through free-tier training-enabled APIs.
 6. **Anti-AI-Slop Student Voice:** Follow the anti-slop rules adapted from \`petergyang/no-ai-slop\` (MIT) in \`.agents/rules/communications.md\`: cut generic business filler, binary contrasts, throat-clearing openers, em-dash crutches, and emoji headings. Keep cold sponsor emails to 120-180 words with specific team facts and verified numbers. Respect sponsor opt-outs immediately.
@@ -563,11 +598,17 @@ ${reminderLine}
 
 export function renderAgentsMinMd(rawConfig) {
   const cfg = normalizeConfig(rawConfig);
+  const emailPolicy = cfg.adapters.email.policy;
+  const allowedSenders = Array.isArray(cfg.adapters.email.allowed_senders) ? cfg.adapters.email.allowed_senders : [];
+  const emailMinRule =
+    emailPolicy === "approved-send"
+      ? `Email is opt-in \`approved-send\` (approvers: ${allowedSenders.join(", ") || "mentors"}; exact To/CC/Subject/Body/Attachments preview + explicit per-send confirmation; scheduled runs ALWAYS draft-only)`
+      : "Never send emails (draft-only + YPP two-deep CC)";
   return `# AGENTS.min.md: Compact Rules (Team ${cfg.team.number}: ${cfg.team.name})
 
 - **Identity:** FRC Team ${cfg.team.number} (${cfg.team.location}). Reply in \`${cfg.team.team_language}\`.
 - **Attribution:** ${cfg.team.shared_workstation_attribution ? "Ask who is working (`[First Name / Subteam]`) before saving notes." : "Stamp edits with `[First Name / Subteam]`."}
-- **Hard Stops (Mentor Approval Required):** Never send emails (draft-only + YPP two-deep CC), publish online, commit money, or invent facts.
+- **Hard Stops (Approval Required):** ${emailMinRule}; never publish online, commit money, or invent facts without mentor sign-off.
 - **Zero PII / Secrets:** Never save student last names, phones, personal emails, passwords, or API tokens into \`knowledge/\` or Git.
 - **FIRST Rules:** Students own final work; disclose AI assistance; obey R303 (pre-Kickoff public code/CAD) and E301/R707 (no team Wi-Fi at events).
 - **Voice:** Plain student voice (\`petergyang/no-ai-slop\` rules: no filler, no em-dash crutches, no emojis in headings).
@@ -790,48 +831,54 @@ export function renderSetupGuideMd(rawConfig) {
   const toolNotes = [];
   const emailProvider = cfg.adapters.email.provider;
   const emailMode = cfg.adapters.email.mode;
+  const emailPolicy = cfg.adapters.email.policy;
+  const allowedSenders = Array.isArray(cfg.adapters.email.allowed_senders) ? cfg.adapters.email.allowed_senders : [];
+  const policyLabel =
+    emailPolicy === "approved-send"
+      ? `Approved-Send (approvers: ${allowedSenders.join(", ") || "mentors"}; exact preview + confirmation per send; scheduled runs always draft-only)`
+      : "Draft-Only";
 
   if (emailProvider === "outlook") {
     if (emailMode === "A") {
       toolNotes.push(
         hasMs365Mcp
-          ? "- **Outlook / M365 Email (Mode A via `ms-365-mcp-server`, Draft-Only):** Complete the `--org-mode` browser device-code login. Fallback: `node adapters/email/make-eml-draft.mjs` (`.eml` drafts; New Outlook >= `1.2026.105.100+`)."
-          : "- **Outlook / M365 Email (Mode A: Built-in AI tool plugin / native connector, Draft-Only):** Uses your AI tool's built-in Outlook connector (no extra MCP server or OAuth keys needed). Never auto-send; include YPP two-deep mentor CC."
+          ? `- **Outlook / M365 Email (Mode A via \`ms-365-mcp-server\`, ${policyLabel}):** Complete the \`--org-mode\` browser device-code login. Fallback: \`node adapters/email/make-eml-draft.mjs\` (\`.eml\` drafts; New Outlook >= \`1.2026.105.100+\`).`
+          : `- **Outlook / M365 Email (Mode A: Built-in AI tool plugin / native connector, ${policyLabel}):** Uses your AI tool's built-in Outlook connector (no extra MCP server or OAuth keys needed). Include YPP two-deep mentor CC.`
       );
     } else {
       toolNotes.push(
-        "- **Outlook Email (Draft-Only):** Run `node adapters/email/make-eml-draft.mjs` to create `.eml` drafts (`X-Unsent: 1`, valid `Message-ID`, `CRLF`; New Outlook for Windows requires version `1.2026.105.100+`) or `python adapters/email/imap_draft_sync.py` if IMAP is enabled. Every run also prints a copy-paste Draft Card fallback."
+        `- **Outlook Email (${policyLabel}):** Run \`node adapters/email/make-eml-draft.mjs\` to create \`.eml\` drafts (\`X-Unsent: 1\`, valid \`Message-ID\`, \`CRLF\`; New Outlook for Windows requires version \`1.2026.105.100+\`) or \`python adapters/email/imap_draft_sync.py\` if IMAP is enabled (physically draft-only; live sending runs only via connected native plugin or Mode A MCP). Every run also prints a copy-paste Draft Card fallback.`
       );
     }
   } else if (emailProvider === "gmail") {
     if (emailMode === "A") {
       toolNotes.push(
         hasGoogleMcp
-          ? "- **Gmail (Mode A via external Google Workspace MCP/CLI, Draft-Only):** Configure your selected `google-workspace-mcp` / `google-workspace-cli` credentials below. Never enable auto-send."
-          : "- **Gmail (Mode A: Built-in AI tool plugin / native connector, Draft-Only):** Uses your AI tool's built-in Gmail plugin (no extra MCP server or Google Cloud OAuth keys needed). Never auto-send; include YPP two-deep mentor CC."
+          ? `- **Gmail (Mode A via external Google Workspace MCP/CLI, ${policyLabel}):** Configure your selected \`google-workspace-mcp\` / \`google-workspace-cli\` credentials below.`
+          : `- **Gmail (Mode A: Built-in AI tool plugin / native connector, ${policyLabel}):** Uses your AI tool's built-in Gmail plugin (no extra MCP server or Google Cloud OAuth keys needed). Include YPP two-deep mentor CC.`
       );
     } else if (emailMode === "B") {
       toolNotes.push(
-        "- **Gmail (Mode B, Built-In Local Sync and Drafts):** Export `TEAM_IMAP_USER` and `TEAM_IMAP_PASSWORD` (Gmail 16-char App Password), then run `python adapters/email/imap_draft_sync.py test-config`, `python adapters/email/imap_draft_sync.py check --days 14 --limit 30 --out raw/comms/inbox-sync.json`, and `python adapters/email/imap_draft_sync.py draft --to ... --cc ... --subject ... --body-file ...` (stdlib Python only, zero outbound send capability). If school IT blocks IMAP, paste `adapters/email/gmail-apps-script-draft-helper.gs` into `script.google.com`."
+        `- **Gmail (Mode B, Built-In Local Sync and Drafts, ${policyLabel}):** Export \`TEAM_IMAP_USER\` and \`TEAM_IMAP_PASSWORD\` (Gmail 16-char App Password), then run \`python adapters/email/imap_draft_sync.py test-config\`, \`check\`, and \`draft\` (physically draft-only; live sending runs only via connected native mail plugin or Mode A MCP). If school IT blocks IMAP, paste \`adapters/email/gmail-apps-script-draft-helper.gs\` into \`script.google.com\`.`
       );
     } else {
       toolNotes.push(
-        "- **Gmail (Mode C, Draft-Only):** Save reviewed drafts in `knowledge/comms/drafts/` to paste into Gmail. Whenever you want direct Inbox/Sent sync and native Gmail Draft saving, switch `adapters.email.mode` to `A` (built-in plugin or `google-workspace-mcp`) or `B` (`adapters/email/imap_draft_sync.py` or `adapters/email/gmail-apps-script-draft-helper.gs`)."
+        `- **Gmail (Mode C, ${policyLabel}):** Save reviewed drafts in \`knowledge/comms/drafts/\` to paste into Gmail. Switch \`adapters.email.mode\` to \`A\` (built-in plugin or \`google-workspace-mcp\`) or \`B\` (\`adapters/email/imap_draft_sync.py\` or \`adapters/email/gmail-apps-script-draft-helper.gs\`) whenever you want direct mailbox access.`
       );
     }
   } else if (emailProvider === "imap" || emailProvider === "imap-thunderbird") {
     if (emailMode === "B") {
       toolNotes.push(
-        "- **IMAP / Thunderbird Email (Mode B, Draft-Only):** Export `TEAM_IMAP_HOST`, `TEAM_IMAP_USER`, and `TEAM_IMAP_PASSWORD`, then run `python adapters/email/imap_draft_sync.py check --days 14 --limit 30 --out raw/comms/inbox-sync.json` to read Inbox and Sent and `python adapters/email/imap_draft_sync.py draft ...` to save directly to Drafts (or `node adapters/email/make-eml-draft.mjs` for `.eml` files)."
+        `- **IMAP / Thunderbird Email (Mode B, ${policyLabel}):** Export \`TEAM_IMAP_HOST\`, \`TEAM_IMAP_USER\`, and \`TEAM_IMAP_PASSWORD\`, then run \`python adapters/email/imap_draft_sync.py check\` and \`draft\` (physically draft-only; or \`node adapters/email/make-eml-draft.mjs\` for \`.eml\` files).`
       );
     } else {
       toolNotes.push(
-        `- **Email (${emailProvider}, Draft-Only):** Save reviewed drafts in \`knowledge/comms/drafts/\`, or switch to Mode B for built-in \`adapters/email/imap_draft_sync.py\` and \`adapters/email/make-eml-draft.mjs\` with YPP two-deep mentor CC.`
+        `- **Email (${emailProvider}, ${policyLabel}):** Save reviewed drafts in \`knowledge/comms/drafts/\`, or switch to Mode B for built-in \`adapters/email/imap_draft_sync.py\` and \`adapters/email/make-eml-draft.mjs\` with YPP two-deep mentor CC.`
       );
     }
   } else {
     toolNotes.push(
-      `- **Email (${emailProvider}, Draft-Only):** Save reviewed drafts in \`knowledge/comms/drafts/\` with YPP two-deep mentor CC (see \`adapters/email-comms.md\` for built-in Gmail/IMAP/Outlook helpers).`
+      `- **Email (${emailProvider}, ${policyLabel}):** Save reviewed drafts in \`knowledge/comms/drafts/\` with YPP two-deep mentor CC (see \`adapters/email-comms.md\` for built-in Gmail/IMAP/Outlook helpers).`
     );
   }
 

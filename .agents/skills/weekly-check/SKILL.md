@@ -21,7 +21,7 @@ Consult `.agents/adapters.md` and `knowledge/comms/source-map.md`, reading only 
 
 ## Step 2: Prepare Reversible Work First
 
-Before presenting the briefing, prepare whatever reversible drafts are already supported by verified evidence (such as a sponsor reply draft, a meeting agenda, a vendor price comparison, or an updated open-loop checklist) and link to the prepared file path. Never send emails, spend money, submit forms, or publish externally.
+Before presenting the briefing, prepare whatever reversible drafts are already supported by verified evidence (such as a sponsor reply draft, a meeting agenda, a vendor price comparison, or an updated open-loop checklist) and link to the prepared file path. Recurring or scheduled `weekly-check` runs ALWAYS stay strictly `draft-only`, even when `adapters.email.policy` is set to `approved-send` in `team-hq.yaml`. Prepare drafts for authorized review; never dispatch unattended emails, spend money, submit forms, or publish externally.
 
 ## Step 3: Format the Briefing (Max 3 Ranked Decisions)
 
