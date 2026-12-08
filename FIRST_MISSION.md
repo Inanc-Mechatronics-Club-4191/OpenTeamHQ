@@ -1,11 +1,13 @@
-# First Mission: Kick Off Your Team Brain in 10 Minutes
+# First Mission: Optional Team Brain Refresh or New-Teammate Prompt
 
-Run this Day-1 kickoff prompt right after your AI finishes installing OpenTeamHQ via [INSTALL.md](INSTALL.md) (or after cloning your **PRIVATE** team repo and running `npm run setup`). Copy and paste the prompt below into your AI client to verify guardrails and populate your team's real starter files.
+If you installed OpenTeamHQ using the one-prompt installer ([INSTALL.md](INSTALL.md)), your Team Brain is already researched and populated. You do not need to run this prompt after installing.
 
-## Step 1: Copy and paste this Day-1 kickoff prompt
+Use this prompt only if you cloned the template manually without running `INSTALL.md`, want to refresh your workspace for a new FRC season, or want a new subteam lead to walk through your team's active guardrails.
+
+## Optional refresh or manual kickoff prompt
 
 ```text
-We finished installing OpenTeamHQ and want to seed our real team workspace.
+Refresh or initialize our OpenTeamHQ Team Brain for FRC Team [XXXX] (or read our team number from `team-hq.yaml`).
 
 1. Read `AGENTS.md`, `team-hq.yaml`, `.agents/adapters.md`, and `knowledge/INDEX.md` first without editing any files.
 2. Confirm in five short bullets that you will follow our active rules:
@@ -14,36 +16,19 @@ We finished installing OpenTeamHQ and want to seed our real team workspace.
    - Student ownership and plain human writing (no generic AI phrasing)
    - Accurate evidence labels (`blank != zero`, verified sponsor stages, and `CAD`/`sim`/`bench`/`on-robot` tags)
    - Our active language (`team_language` from `team-hq.yaml`) and installed packs/tools
-3. Ask us at most six short questions in our `team_language` to populate our real team data:
-   - Our team experience level (rookie, mid-tier, or veteran) and a 2-sentence description of our team
-   - Our top one or two goals this month (for example: local sponsor outreach, starting our Impact ledger, CAD BOM tracking, or senior handoff notes)
-   - Our subteam structure and lead names as first name + role only (no personal emails, phone numbers, or full legal names)
-   - Our public team URL, social handles, team voice, and sponsorship tier ranges (if set)
-   - Who approves external emails and purchases (mentor role or lead coach title)
-   - Two or three immediate deadlines or open tasks to seed `knowledge/open-loops.md`
-4. After we answer, show a short preview of the exact edits you propose for:
-   - `knowledge/team-profile.md`
-   - `knowledge/people/roles.md`
-   - `knowledge/open-loops.md`
-   - `knowledge/sponsors/tiers.md` (if `pr-sponsors` is enabled)
-   Wait for our confirmation before writing. If we are in a browser web chat without local file write, output copy-paste Markdown blocks labeled with each target filename.
-5. Suggest one concrete 10-minute first task matched to our top goal, such as preparing a mentor-reviewed sponsor outreach brief or logging our latest outreach event.
+3. Before asking us any questions, research our team thoroughly from public sources (`community/teams-index.json`, The Blue Alliance, Statbotics API v3, FIRST Events, our official website, GitHub org, Chief Delphi, social profiles, and public sponsor pages):
+   - Official name, nickname, city/country, rookie year, experience tier, school/organization, dated awards history, and past robots/seasons
+   - Website URL, social handles, 2-sentence team description, public subteam structure, and public sponsorship tiers (currency, amounts, benefits)
+   - Current-season FRC calendar phase (Pre-Season, Kickoff/Build, Competition, or Off-Season) to propose 1 or 2 realistic current-month goals and 2 or 3 immediate tasks/deadlines
+   Mark anything not found publicly as `[Not found publicly - confirm or add]`. Never fabricate numbers or store student PII (no student last names, personal emails, or phone numbers).
+4. Draft updates to `knowledge/team-profile.md`, `knowledge/sponsors/tiers.md` (if `pr-sponsors` is enabled), `knowledge/people/roles.md` (roles and approval slots only, zero PII), and `knowledge/open-loops.md`, then show ONE short confirmation summary in our `team_language` and ask: "Does this look accurate, or what would you like to correct?"
+5. Apply our corrections and suggest one concrete 10-minute task matched to our top goal.
 ```
 
-## Step 2: Run the local verification check
+## Optional local check and Adopters Registry
 
-If Node.js is installed on your machine, verify that your customized workspace has no broken links, no symlinks, and no leaked secrets or student PII:
+If Node.js is installed locally, run `npm run verify` to confirm zero symlinks, valid skill files, and zero leaked secrets or student PII.
 
-```bash
-npm run verify
-```
+**Nothing has been shared with IMC 4191 yet.** Everything stays 100% local in your workspace unless you and your mentor choose to add your team via the 20-second [Add Our Team GitHub Issue Form](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=add-adopter.yml) (removable anytime via [`remove-team-data.yml`](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=remove-team-data.yml)).
 
-## Step 3 (Optional, 20 seconds): Add your team to `ADOPTERS.md`
-
-**Nothing has been shared with IMC 4191 yet.** Everything you ran above stayed 100% local in your workspace.
-
-If you and your mentor want to list your team on the public OpenTeamHQ Adopters Registry ([ADOPTERS.md](ADOPTERS.md) and [community/IMPACT_WALL.md](community/IMPACT_WALL.md)), claim a team README badge, and help IMC 4191 document real community reach without sharing any student names or personal emails, submit the 20-second form:
-
-[Add Our Team to ADOPTERS.md (GitHub Issue Form)](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=add-adopter.yml)
-
-If your PR or technical leads want live help getting set up, see our free 45-minute seasonal virtual onboarding workshops in [docs/WORKSHOPS.md](docs/WORKSHOPS.md).
+For free seasonal live setup clinics, see [docs/WORKSHOPS.md](docs/WORKSHOPS.md).

@@ -395,6 +395,28 @@ export function buildAdopterIssueUrl(rawConfig, { userCountBucket = "" } = {}) {
   return `https://github.com/${cfg.upstream.repo}/issues/new?${params.toString()}`;
 }
 
+export function resolveEffectiveMcpPresets(rawConfig, mcpPresetsDoc = { presets: {} }) {
+  const cfg = normalizeConfig(rawConfig);
+  const presets = mcpPresetsDoc?.presets || {};
+  const names = new Set(cfg.mcp_presets);
+
+  const wantsGoogleModeA =
+    (cfg.adapters.email.mode === "A" && cfg.adapters.email.provider === "gmail") ||
+    (cfg.adapters.drive.mode === "A" && cfg.adapters.drive.provider === "google-drive");
+  if (wantsGoogleModeA && !names.has("google-workspace-mcp") && !names.has("google-workspace-cli") && presets["google-workspace-mcp"]) {
+    names.add("google-workspace-mcp");
+  }
+
+  const wantsMs365ModeA =
+    (cfg.adapters.email.mode === "A" && cfg.adapters.email.provider === "outlook") ||
+    (cfg.adapters.drive.mode === "A" && cfg.adapters.drive.provider === "onedrive");
+  if (wantsMs365ModeA && !names.has("ms-365-mcp-server") && presets["ms-365-mcp-server"]) {
+    names.add("ms-365-mcp-server");
+  }
+
+  return [...names].filter((name) => Boolean(presets[name]));
+}
+
 export function renderAdaptersMd(rawConfig) {
   const cfg = normalizeConfig(rawConfig);
   const modeDesc = {
@@ -403,22 +425,62 @@ export function renderAdaptersMd(rawConfig) {
     C: "Mode C (Zero-IT Copy-Paste / File-Drop)",
   };
 
+  const emailProvider = cfg.adapters.email.provider;
+  const emailMode = cfg.adapters.email.mode;
+  const isImapCapable = ["gmail", "imap", "imap-thunderbird"].includes(emailProvider);
+
+  let mailContract = "NEVER auto-send; always include YPP two-deep mentor CC. See `adapters/email-comms.md`";
+  if (emailMode === "A" && emailProvider === "gmail") {
+    mailContract = "Use built-in native Gmail connector first, or `google-workspace-mcp` / `google-workspace-cli` (`gws`). NEVER auto-send; include YPP two-deep mentor CC";
+  } else if (emailMode === "A" && emailProvider === "outlook") {
+    mailContract = "Use built-in native Outlook connector first, or `ms-365-mcp-server` (`--org-mode`). NEVER auto-send; include YPP two-deep mentor CC";
+  } else if (emailMode === "B" && isImapCapable) {
+    mailContract = "Run `python adapters/email/imap_draft_sync.py check` / `draft` (stdlib only, no send capability) or `gmail-apps-script-draft-helper.gs` for locked Google Workspace. Include YPP two-deep mentor CC";
+  } else if (emailMode === "B" && emailProvider === "outlook") {
+    mailContract = "Run `node adapters/email/make-eml-draft.mjs` (`.eml` draft with `X-Unsent: 1`; New Outlook >= `1.2026.105.100+`). NEVER auto-send; include YPP two-deep mentor CC";
+  }
+
+  let driveContract = "See `adapters/drive-knowledge.md` (Mode B desktop sync bypasses K-12 OAuth blocks)";
+  if (cfg.adapters.drive.mode === "A" && cfg.adapters.drive.provider === "google-drive") {
+    driveContract = "Use built-in native Google Drive connector first, or `google-workspace-mcp` / `google-workspace-cli` (`gws`). Fallback: Google Drive Desktop sync";
+  } else if (cfg.adapters.drive.mode === "A" && cfg.adapters.drive.provider === "onedrive") {
+    driveContract = "Use built-in native OneDrive connector first, or `ms-365-mcp-server` (`--org-mode`). Fallback: OneDrive Desktop sync";
+  }
+
   const rows = [
     ["`memory.read` / `memory.write`", cfg.adapters.knowledge.provider, modeDesc[cfg.adapters.knowledge.mode] || cfg.adapters.knowledge.mode, "Canonical files live in `knowledge/` (`[[wikilinks]]` + CSV)"],
-    ["`drive.search` / `drive.read`", cfg.adapters.drive.provider, modeDesc[cfg.adapters.drive.mode] || cfg.adapters.drive.mode, "See `adapters/drive-knowledge.md` (Mode B desktop sync bypasses K-12 OAuth blocks)"],
-    ["`mail.draft` / `mail.search`", cfg.adapters.email.provider, `${modeDesc[cfg.adapters.email.mode] || cfg.adapters.email.mode} (**draft-only**)`, "NEVER auto-send; always include YPP two-deep mentor CC"],
+    ["`drive.search` / `drive.read`", cfg.adapters.drive.provider, modeDesc[cfg.adapters.drive.mode] || cfg.adapters.drive.mode, driveContract],
+    ["`mail.draft` / `mail.search`", emailProvider, `${modeDesc[emailMode] || emailMode} (**draft-only**)`, mailContract],
     ["`chat.digest` / `chat.draft`", cfg.adapters.chat.provider, modeDesc[cfg.adapters.chat.mode] || cfg.adapters.chat.mode, "Public channels only; never scrape student DMs or personal phones"],
-    ["`tasks.list` / `tasks.add`", cfg.adapters.tasks.provider, modeDesc[cfg.adapters.tasks.mode] || cfg.adapters.tasks.mode, "Mirror active blockers & mentor decisions into `knowledge/open-loops.md`"],
+    ["`tasks.list` / `tasks.add`", cfg.adapters.tasks.provider, modeDesc[cfg.adapters.tasks.mode] || cfg.adapters.tasks.mode, "Mirror active blockers and mentor decisions into `knowledge/open-loops.md`"],
     ["`cad.review` / `cad.export_bom`", cfg.adapters.cad.provider, modeDesc[cfg.adapters.cad.mode] || cfg.adapters.cad.mode, "Universal drop folder: `raw/cad/<subsystem>/` (`bom.csv`, `specs.md`, `views/*.png`)"],
     ["`inventory.read` / `inventory.order`", cfg.adapters.inventory.provider, modeDesc[cfg.adapters.inventory.mode] || cfg.adapters.inventory.mode, "Rule: blank quantity = unverified (`blank ≠ zero`)"],
     ["`frc.lookup_team` / `frc.event`", cfg.adapters.frc_data.provider, modeDesc[cfg.adapters.frc_data.mode] || cfg.adapters.frc_data.mode, "Offline pit cache in `knowledge/sources/frc/` (`adapters/frc/frc_fetch.py`); observe E301/R707"],
   ];
 
   const table = rows.map((r) => `| ${r.join(" | ")} |`).join("\n");
+  const effectivePresets = new Set(cfg.mcp_presets);
+  if ((emailMode === "A" && emailProvider === "gmail") || (cfg.adapters.drive.mode === "A" && cfg.adapters.drive.provider === "google-drive")) {
+    if (!effectivePresets.has("google-workspace-cli")) effectivePresets.add("google-workspace-mcp");
+  }
+  if ((emailMode === "A" && emailProvider === "outlook") || (cfg.adapters.drive.mode === "A" && cfg.adapters.drive.provider === "onedrive")) {
+    effectivePresets.add("ms-365-mcp-server");
+  }
   const presetLine =
-    cfg.mcp_presets.length > 0
-      ? cfg.mcp_presets.map((p) => `\`${p}\``).join(", ")
+    effectivePresets.size > 0
+      ? [...effectivePresets].map((p) => `\`${p}\``).join(", ")
       : "_None enabled (using zero-dependency Mode B/C workflows)_";
+
+  const imapSnippet =
+    emailMode === "B" && isImapCapable
+      ? `
+### Built-In Mode B Mail Commands (\`adapters/email/imap_draft_sync.py\`)
+- Test IMAP env vars: \`python adapters/email/imap_draft_sync.py test-config\`
+- Sync Inbox and Sent: \`python adapters/email/imap_draft_sync.py check --days 14 --limit 30 --out raw/comms/inbox-sync.json\`
+- Save native Draft: \`python adapters/email/imap_draft_sync.py draft --to "<recipient>" --cc "<mentors>" --subject "<subject>" --body-file "<draft.txt>"\` (add \`--dry-run\` to test offline)
+- School-locked Google Workspace fallback: paste \`adapters/email/gmail-apps-script-draft-helper.gs\` into \`script.google.com\`.
+`
+      : "";
 
   return `# Active Tool Adapters: Team ${cfg.team.number}
 
@@ -431,7 +493,7 @@ ${table}
 - **Configured MCP Presets:** ${presetLine}
 - **Fallback Guarantee:** If a Mode A connector is unavailable or blocked by school IT, fall back to Mode B (local script or sync) or Mode C (copy-paste or \`raw/\` drop) so students keep working.
 - **Draft-Only Invariant:** External messages, public posts, and purchases require explicit student and mentor sign-off in every mode.
-`;
+${imapSnippet}`;
 }
 
 export function renderAgentsMd(rawConfig) {
@@ -517,9 +579,9 @@ export function renderHarnessConfigs(rawConfig, mcpPresetsDoc = { presets: {} })
   const harnesses = new Set(cfg.ai.harnesses);
   const files = {};
 
-  // Collect enabled MCP server definitions
+  // Collect enabled MCP server definitions (including Mode A Google Workspace / M365 auto-wiring)
   const selectedServers = {};
-  for (const presetName of cfg.mcp_presets) {
+  for (const presetName of resolveEffectiveMcpPresets(cfg, mcpPresetsDoc)) {
     if (presets[presetName]) {
       selectedServers[presetName] = presets[presetName];
     }
@@ -718,27 +780,60 @@ export function renderSetupGuideMd(rawConfig) {
     .join("\n");
 
   const toolNotes = [];
-  if (cfg.adapters.email.provider === "outlook") {
-    toolNotes.push(
-      "- **Outlook Email (Draft-Only):** Run `node adapters/email/make-eml-draft.mjs` to create `.eml` drafts (`X-Unsent: 1`, valid `Message-ID`, `CRLF`). Classic Outlook and Thunderbird open these directly; New Outlook for Windows requires version `1.2026.105.100+`. Every run also prints a copy-paste Draft Card fallback."
-    );
-  } else if (cfg.adapters.email.provider === "gmail") {
-    toolNotes.push(
-      "- **Gmail (Draft-Only):** Keep email drafts in `knowledge/comms/drafts/` or Gmail Drafts only. If school Google Workspace blocks third-party OAuth (`Error 400: access_not_configured`), stay in Mode C copy-paste or send IT `docs/IT_ADMIN_LETTER.md`."
-    );
+  const emailProvider = cfg.adapters.email.provider;
+  const emailMode = cfg.adapters.email.mode;
+
+  if (emailProvider === "outlook") {
+    if (emailMode === "A") {
+      toolNotes.push(
+        "- **Outlook / M365 Email (Mode A, Draft-Only):** Use your AI tool's built-in Outlook connector first if enabled, or configure the wired `ms-365-mcp-server` (`--org-mode`) preset. Fallback: `node adapters/email/make-eml-draft.mjs` (`.eml` drafts; New Outlook >= `1.2026.105.100+`)."
+      );
+    } else {
+      toolNotes.push(
+        "- **Outlook Email (Draft-Only):** Run `node adapters/email/make-eml-draft.mjs` to create `.eml` drafts (`X-Unsent: 1`, valid `Message-ID`, `CRLF`; New Outlook for Windows requires version `1.2026.105.100+`) or `python adapters/email/imap_draft_sync.py` if IMAP is enabled. Every run also prints a copy-paste Draft Card fallback."
+      );
+    }
+  } else if (emailProvider === "gmail") {
+    if (emailMode === "A") {
+      toolNotes.push(
+        "- **Gmail (Mode A, Draft-Only):** Check first if your AI tool already has a built-in native Gmail connector enabled (Codex/ChatGPT Connectors, Antigravity Marketplace, or Claude [18+]). Otherwise export `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for the wired `google-workspace-mcp` preset (or install `@googleworkspace/cli` `gws`). Never enable auto-send."
+      );
+    } else if (emailMode === "B") {
+      toolNotes.push(
+        "- **Gmail (Mode B, Built-In Local Sync and Drafts):** Export `TEAM_IMAP_USER` and `TEAM_IMAP_PASSWORD` (Gmail 16-char App Password), then run `python adapters/email/imap_draft_sync.py test-config`, `python adapters/email/imap_draft_sync.py check --days 14 --limit 30 --out raw/comms/inbox-sync.json`, and `python adapters/email/imap_draft_sync.py draft --to ... --cc ... --subject ... --body-file ...` (stdlib Python only, zero outbound send capability). If school IT blocks IMAP, paste `adapters/email/gmail-apps-script-draft-helper.gs` into `script.google.com`."
+      );
+    } else {
+      toolNotes.push(
+        "- **Gmail (Mode C, Draft-Only):** Save reviewed drafts in `knowledge/comms/drafts/` to paste into Gmail. Whenever you want direct Inbox/Sent sync and native Gmail Draft saving, switch `adapters.email.mode` to `B` for built-in `adapters/email/imap_draft_sync.py` or `adapters/email/gmail-apps-script-draft-helper.gs`, or `A` for native connectors / `google-workspace-mcp`."
+      );
+    }
+  } else if (emailProvider === "imap" || emailProvider === "imap-thunderbird") {
+    if (emailMode === "B") {
+      toolNotes.push(
+        "- **IMAP / Thunderbird Email (Mode B, Draft-Only):** Export `TEAM_IMAP_HOST`, `TEAM_IMAP_USER`, and `TEAM_IMAP_PASSWORD`, then run `python adapters/email/imap_draft_sync.py check --days 14 --limit 30 --out raw/comms/inbox-sync.json` to read Inbox and Sent and `python adapters/email/imap_draft_sync.py draft ...` to save directly to Drafts (or `node adapters/email/make-eml-draft.mjs` for `.eml` files)."
+      );
+    } else {
+      toolNotes.push(
+        `- **Email (${emailProvider}, Draft-Only):** Save reviewed drafts in \`knowledge/comms/drafts/\`, or switch to Mode B for built-in \`adapters/email/imap_draft_sync.py\` and \`adapters/email/make-eml-draft.mjs\` with YPP two-deep mentor CC.`
+      );
+    }
   } else {
     toolNotes.push(
-      `- **Email (${cfg.adapters.email.provider}, Draft-Only):** Save reviewed drafts in \`knowledge/comms/drafts/\` (or run \`adapters/email/make-eml-draft.mjs\` for Thunderbird and desktop clients) with YPP two-deep mentor CC.`
+      `- **Email (${emailProvider}, Draft-Only):** Save reviewed drafts in \`knowledge/comms/drafts/\` with YPP two-deep mentor CC (see \`adapters/email-comms.md\` for built-in Gmail/IMAP/Outlook helpers).`
     );
   }
 
   if (cfg.adapters.drive.provider === "onedrive") {
     toolNotes.push(
-      "- **OneDrive / M365:** Sync this folder through OneDrive Desktop (Mode B). It works without Entra ID admin consent."
+      cfg.adapters.drive.mode === "A"
+        ? "- **OneDrive / M365 (Mode A):** Use your AI tool's native OneDrive connector or the wired `ms-365-mcp-server` preset (fallback: OneDrive Desktop sync folder requires zero Entra ID admin consent)."
+        : "- **OneDrive / M365:** Sync this folder through OneDrive Desktop (Mode B). It works without Entra ID admin consent."
     );
   } else if (cfg.adapters.drive.provider === "google-drive") {
     toolNotes.push(
-      "- **Google Drive:** Drop exported summaries into `knowledge/sources/`, or connect Drive inside your AI tool if school IT allows it."
+      cfg.adapters.drive.mode === "A"
+        ? "- **Google Drive (Mode A):** Use your AI tool's native Google Drive connector first, or use the wired `google-workspace-mcp` / `google-workspace-cli` (`gws`) preset. Fallback: Google Drive Desktop sync."
+        : "- **Google Drive:** Drop exported summaries into `knowledge/sources/`, use Google Drive Desktop sync (Mode B), or enable `google-workspace-mcp` / `gws` (Mode A)."
     );
   }
 
@@ -779,6 +874,95 @@ export function renderSetupGuideMd(rawConfig) {
     );
   }
 
+  const pluginMenuHints = [];
+  const harnessSet = new Set(cfg.ai.harnesses);
+  if (harnessSet.has("antigravity")) {
+    pluginMenuHints.push("- **Google Antigravity:** Open `Customizations -> Marketplace` to connect built-in plugins (GitHub, Google Drive, Docs, Sheets, Slides, Calendar, Gmail, Notion, Slack).");
+  }
+  if (harnessSet.has("codex")) {
+    pluginMenuHints.push("- **OpenAI Codex / ChatGPT:** Open `Settings -> Apps / Connectors` to connect built-in Gmail, Google Drive, Outlook, GitHub, Notion, or Slack integrations.");
+  }
+  if (harnessSet.has("claude-code")) {
+    pluginMenuHints.push("- **Claude (18+ Mentors / Adult Leads Only):** Open `Settings -> Connectors` to connect native workspace apps.");
+  }
+  if (harnessSet.has("vscode-copilot") || harnessSet.has("cursor") || harnessSet.has("windsurf")) {
+    pluginMenuHints.push("- **VS Code / Cursor / Windsurf:** Check built-in extensions or the MCP gallery for your selected services before configuring manual API keys.");
+  }
+  const builtInPluginBlock =
+    pluginMenuHints.length > 0
+      ? `### Built-In AI Tool Plugins First (No API Key Needed When Available)\nCheck your AI tool's native plugins before creating manual API keys:\n${pluginMenuHints.join("\n")}\n`
+      : "";
+
+  const effectivePresets = new Set(cfg.mcp_presets);
+  if ((emailMode === "A" && emailProvider === "gmail") || (cfg.adapters.drive.mode === "A" && cfg.adapters.drive.provider === "google-drive")) {
+    if (!effectivePresets.has("google-workspace-cli")) effectivePresets.add("google-workspace-mcp");
+  }
+  if ((emailMode === "A" && emailProvider === "outlook") || (cfg.adapters.drive.mode === "A" && cfg.adapters.drive.provider === "onedrive")) {
+    effectivePresets.add("ms-365-mcp-server");
+  }
+
+  const keySteps = [];
+  if (emailMode === "B" && ["gmail", "imap", "imap-thunderbird"].includes(emailProvider)) {
+    keySteps.push(
+      "- **Gmail / IMAP App Password (`TEAM_IMAP_USER`, `TEAM_IMAP_PASSWORD`):** For Gmail, enable 2-Step Verification -> `https://myaccount.google.com/apppasswords` -> create `OpenTeamHQ` 16-char App Password -> export `TEAM_IMAP_USER` and `TEAM_IMAP_PASSWORD` (defaults to `imap.gmail.com:993`) -> run `python adapters/email/imap_draft_sync.py test-config`."
+    );
+  }
+  if (effectivePresets.has("google-workspace-mcp")) {
+    keySteps.push(
+      "- **Google Workspace OAuth (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`):** In `https://console.cloud.google.com`, enable Gmail/Drive/Docs/Sheets/Calendar APIs -> Create Desktop OAuth Client ID -> export `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (keep Gmail draft-only; if school `<18` blocks OAuth, use `adapters/email/gmail-apps-script-draft-helper.gs`)."
+    );
+  }
+  if (effectivePresets.has("google-workspace-cli")) {
+    keySteps.push(
+      "- **Google Workspace CLI (`gws`):** Run `npm install -g @googleworkspace/cli`, then `gws auth setup` and `gws auth login` (use `--dry-run` and draft-only Gmail)."
+    );
+  }
+  if (effectivePresets.has("ms-365-mcp-server")) {
+    keySteps.push(
+      "- **Microsoft 365 (`ms-365-mcp-server`):** No static key needed. Start the MCP server with `--org-mode` and complete the browser device-code login (if school Entra ID blocks consent, use OneDrive Desktop sync + `adapters/email/make-eml-draft.mjs`)."
+    );
+  }
+  if (effectivePresets.has("github")) {
+    keySteps.push(
+      "- **GitHub Fine-Grained PAT (`GITHUB_TOKEN`):** GitHub -> Settings -> Developer settings -> Personal access tokens -> Fine-grained tokens -> scope ONLY to your private team repos -> export `GITHUB_TOKEN`."
+    );
+  }
+  if (effectivePresets.has("notion")) {
+    keySteps.push(
+      "- **Notion Integration (`NOTION_TOKEN`):** Create an internal integration at `https://www.notion.so/profile/integrations`, copy the secret, open your team Notion pages (`... -> Connections -> OpenTeamHQ`), and export `NOTION_TOKEN`."
+    );
+  }
+  if (effectivePresets.has("slack")) {
+    keySteps.push(
+      "- **Slack Bot (`SLACK_BOT_TOKEN`, `SLACK_TEAM_ID`):** Create an app at `https://api.slack.com/apps` with public-channel scopes only (`channels:history`, `channels:read`, `users:read`), install to workspace, invite the bot to public work channels, and export `SLACK_BOT_TOKEN` and `SLACK_TEAM_ID`."
+    );
+  }
+  if (effectivePresets.has("tba-mcp-server") || (cfg.packs["strategy-scouting"] && cfg.adapters.frc_data.provider === "tba-statbotics")) {
+    keySteps.push(
+      "- **The Blue Alliance Read Key (`TBA_API_KEY`, optional):** Sign in at `https://www.thebluealliance.com/account` -> Read API Keys -> Add New Key -> export `TBA_API_KEY`. (Statbotics v3 works keyless without any API key.)"
+    );
+  }
+  if (effectivePresets.has("onshape-labs-mcp")) {
+    keySteps.push(
+      "- **Onshape API Keys (`ONSHAPE_ACCESS_KEY`, `ONSHAPE_SECRET_KEY`):** Create a key pair at `https://dev-portal.onshape.com/keys` with read scopes and export `ONSHAPE_ACCESS_KEY` and `ONSHAPE_SECRET_KEY`."
+    );
+  }
+  if (effectivePresets.has("autodesk-fusion-mcp")) {
+    keySteps.push(
+      "- **Autodesk Fusion (`AUTODESK_FUSION_MCP_URL`, `AUTODESK_MCP_TOKEN`):** Copy your Fusion MCP endpoint and token from Autodesk Assistant / APS docs and export both env vars."
+    );
+  }
+  if (effectivePresets.has("basic-memory-http")) {
+    keySteps.push(
+      "- **Basic Memory HTTP (`BASIC_MEMORY_MCP_URL`, `BASIC_MEMORY_TOKEN`):** Export your team server URL and bearer token from the club password manager (local `basic-memory-local` needs no key)."
+    );
+  }
+
+  const keySetupBlock =
+    keySteps.length > 0
+      ? `\n### API Keys and Environment Variables for Your Selected Tools\nNever paste secrets into chat or commit them to Git. Export locally using Windows PowerShell (\`[Environment]::SetEnvironmentVariable("VAR", "<value>", "User")\`) or macOS/Linux (\`export VAR="<value>"\`):\n${keySteps.join("\n")}\nFull reference: \`adapters/API_KEY_GUIDE.md\`.\n`
+      : `\n*(None of your currently enabled tools require manual API keys. If you enable MCPs or IMAP sync later, see \`adapters/API_KEY_GUIDE.md\`.)*\n`;
+
   const verificationPrompt = `This is the OpenTeamHQ workspace for FRC Team ${cfg.team.number} (${cfg.team.name}). Read AGENTS.md, .agents/adapters.md, knowledge/INDEX.md, and knowledge/open-loops.md. This first check is strictly read-only: do not edit files or send messages. Report: (1) our enabled packs and active adapters, (2) who approves external actions under our guardrails, (3) what a blank inventory quantity means and how our sponsor states work, and (4) which tools are ready now versus needing setup. Reply in ${cfg.team.team_language}.`;
 
   return `# Setup Guide for FRC Team ${cfg.team.number} (${cfg.team.name})
@@ -808,14 +992,17 @@ Keep your AI tool permission preset on Default / Ask-Before-Write. Never enable 
   }
 ${toolNotes.join("\n")}
 
+${builtInPluginBlock}${keySetupBlock}
 To change tools or add packs later, edit \`team-hq.yaml\` or run \`npm run setup\`, then run \`npm run build\`.
 
-## Step 4: Run your read-only Day-1 check
-Paste this into your first chat to confirm your AI tool reads the guardrails:
+## Step 4: Run a read-only check (or refresh later)
+If you installed via \`INSTALL.md\`, your AI already researched your team's public history, populated \`knowledge/\`, and walked through the Mentor Pre-Flight Check. You can start working right away.
+
+If you set up manually without \`INSTALL.md\` (or want to test a newly added AI tool), paste this read-only verification prompt into chat:
 
 > ${verificationPrompt}
 
-After that check passes, open \`FIRST_MISSION.md\` and run the 5-minute onboarding prompt to fill in \`knowledge/team-profile.md\` and your first sponsor or build checklist.
+For optional seasonal refreshes or onboarding a new teammate later, use \`FIRST_MISSION.md\`.
 
 ---
 

@@ -15,7 +15,7 @@ We rebuilt it cleanly as OpenTeamHQ (MIT License) with no setup website and no s
 Install OpenTeamHQ from https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ
 ```
 
-Your AI reads `INSTALL.md`, detects its own client and OS, asks three quick questions (team, packs, and Drive/Email/Chat/CAD apps), and builds a private local workspace.
+Your AI reads `INSTALL.md`, detects its client and OS, takes three quick inputs (team, packs, and Drive/Email/Chat/CAD apps), researches your public TBA/*FIRST* history, awards, robots, website, and sponsor tiers, pre-fills your private workspace, and asks you to confirm before running the Mentor Pre-Flight Checklist.
 
 ### How we use it every week
 
@@ -36,13 +36,13 @@ Your AI reads `INSTALL.md`, detects its own client and OS, asks three quick ques
 
 ### Guardrails, zero telemetry, and opt-out anytime
 
-Students own every design, line of code, and Impact essay. `INSTALL.md` runs an interactive Mentor Pre-Flight Checklist (logging pending checks to `open-loops.md` if a student installs alone), FRC R303 and E301/R707 are built in, and students default to free 13+-legal tools (GitHub Copilot Student) with 18+ tags on Claude and Google AI Studio.
+Students own every design, line of code, and Impact essay. `INSTALL.md` runs an interactive Mentor Pre-Flight Checklist (logging pending checks to `open-loops.md` if a student installs alone), R303 and E301/R707 are built in, and students default to free 13+-legal tools (GitHub Copilot Student) with 18+ tags on Claude and Google AI Studio.
 
-Nothing leaves your repo automatically. Optionally join `ADOPTERS.md`, share a privacy-scrubbed win for a reciprocal International *FIRST* Collaboration Letter, or join our free 45-minute YPP onboarding workshops (`docs/WORKSHOPS.md`). Opt-in teams can delete all records anytime in one click (`remove-team-data.yml`).
+Nothing leaves your repo automatically. Optionally join `ADOPTERS.md`, share a privacy-scrubbed win for a reciprocal International *FIRST* Collaboration Letter, or join our free 45-minute YPP workshops (`docs/WORKSHOPS.md`). Opt-in teams can delete records anytime in one click (`remove-team-data.yml`).
 
 Repo: `https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ`
 
-Built with gratitude for the *FIRST* community. Feedback from mentors, PR/Impact leads, and school-IT teams is very welcome!
+Built with gratitude for the *FIRST* community. Feedback from mentors, PR/Impact leads, and school-IT teams is welcome!
 
 IMC 4191 (İnanç Mechatronics Club)
 

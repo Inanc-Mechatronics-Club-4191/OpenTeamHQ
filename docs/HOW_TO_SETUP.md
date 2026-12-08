@@ -14,14 +14,14 @@ Install OpenTeamHQ from https://github.com/Inanc-Mechatronics-Club-4191/OpenTeam
 
 What happens next:
 
-1. Your AI reads [INSTALL.md](../INSTALL.md) and detects its own client paths, your operating system, and available runtimes (`git`, `node`, `python`) without asking you.
-2. It asks three compact questions in your language:
-   - **Team info:** FRC team number (auto-verified from `community/teams-index.json` or keyless Statbotics v3), communication language (`team_language`), active user count bucket, and whether students share shop PCs (`shared_workstation_attribution`).
+1. Your AI reads [INSTALL.md](../INSTALL.md) and detects its own client paths, operating system, built-in Gmail/Drive/Outlook connectors, and available runtimes (`git`, `node`, `python`) without asking you.
+2. It asks three brief questions in your language:
+   - **Team info:** FRC team number (or `0000`), working language (`team_language`), active user count bucket, and whether students share shop PCs (`shared_workstation_attribution`).
    - **Subteam packs and offline local tools:** Which of the six Day-1 packs to enable (`pr-sponsors`, `impact-outreach`, `cad-mechanical`, `inventory-procurement`, `strategy-scouting`, `software-controls`) and whether to keep `addons/equipment-catalog/` or `addons/sponsor-a-part/`.
    - **Existing team tools:** Drive/Wiki, email, chat/tasks, 3D CAD, inventory, and scouting/code tools to connect.
-3. It clones the repository locally, strips the upstream `.git` folder, runs `git init -b main` so your private data never pushes to IMC 4191, writes `team-hq.yaml`, compiles only the skills and config files your AI tool needs (with zero Git symlinks), generates your personalized `SETUP_GUIDE.md`, and runs `npm run verify` if Node.js is installed.
-4. If you run the prompt inside a browser web chat with no local file access, your AI skips cloning and outputs the compiled system instructions, starter snapshot, and selected playbooks directly in chat to copy into your project workspace.
-5. Push your new local repository to a **PRIVATE** GitHub repository owned by your team (never public!).
+3. **Deep automated team research:** Before asking profile questions, your AI researches your team across `community/teams-index.json`, The Blue Alliance, Statbotics API v3, *FIRST* Events, your official website, GitHub org, Chief Delphi, social profiles, and public sponsor pages (never storing student PII, and marking anything unavailable publicly as `[Not found publicly - confirm or add]`).
+4. **Local install, pre-filled Team Brain, and one confirmation check:** It clones the repo, strips upstream `.git`, runs `git init -b main` so private data never pushes to IMC 4191, builds only your selected configs with zero Git symlinks, pre-fills `team-profile.md`, `tiers.md`, `roles.md`, and `open-loops.md`, and shows one compact confirmation card so you can confirm or correct details instead of answering a long questionnaire. If you are in a browser web chat with no local file write, it outputs the compiled system instructions, snapshot, and playbooks directly in chat.
+5. **Automatic Mentor Pre-Flight Check:** Your AI runs `npm run verify` and walks through the four human checks from `docs/MENTOR_CHECKLIST.md` (logging `[PENDING MENTOR REVIEW]` to `knowledge/open-loops.md` if a student installs alone). Push your new local repository to a **PRIVATE** GitHub repository owned by your team.
 
 ### Option B: Manual GitHub Template + CLI fallback
 
@@ -68,15 +68,14 @@ Do not share one personal consumer AI login across a student subteam; that viola
 
 OpenTeamHQ skills call abstract actions (`memory.read`, `mail.draft`, `cad.export_bom`, `frc.lookup_team`) mapped in `.agents/adapters.md`, with three modes:
 
-- **Mode A (Live MCP or native connector):** Connect Google Drive, Notion, Slack, Onshape Labs MCP, Autodesk Fusion MCP, or FRC community MCPs (`fikretyukselit/frc-mcp`, `agentic-csa`, `wpilog-mcp`, `tba-mcp-server`, `statbotics-mcp-server`, `delphi-mcp`) using `${ENV_VAR}` placeholders rather than committed secrets.
-- **Mode B (Local sync, script, or macro):** Use OneDrive or Google Drive desktop folder sync, `adapters/email/make-eml-draft.mjs` (emits RFC `Message-ID`, `CRLF`, and `X-Unsent: 1`; New Outlook for Windows requires build `1.2026.105.100+`), SolidWorks VBA and Inventor iLogic BOM macros, or `adapters/frc/frc_fetch.py` for offline TBA/Statbotics caching.
+- **Mode A (Built-in native connector or live MCP):** Use your AI client's native Gmail/Drive/Outlook connector first if enabled, or enable verified presets in `adapters/mcp-presets.json` (`google-workspace-mcp`, `google-workspace-cli` `gws`, `ms-365-mcp-server`, Notion, Slack, Onshape Labs MCP, Autodesk Fusion MCP, and FRC community MCPs `fikretyukselit/frc-mcp`, `agentic-csa`, `wpilog-mcp`, `tba-mcp-server`, `statbotics-mcp-server`, `delphi-mcp`) with `${ENV_VAR}` placeholders rather than committed secrets.
+- **Mode B (Built-in local sync, script, or macro):** Use zero-dependency `adapters/email/imap_draft_sync.py` (reads Gmail/IMAP Inbox + Sent and saves native drafts with zero `smtplib` send capability), `adapters/email/gmail-apps-script-draft-helper.gs` (for locked school Google Workspace accounts), `adapters/email/make-eml-draft.mjs` (emits RFC `Message-ID`, `CRLF`, and `X-Unsent: 1`; New Outlook for Windows requires build `1.2026.105.100+`), OneDrive/Google Drive desktop folder sync, SolidWorks VBA / Inventor iLogic BOM macros, or `adapters/frc/frc_fetch.py` for offline TBA/Statbotics caching.
 - **Mode C (Zero-IT copy-paste and file drop):** Works behind any school firewall. Drop CSVs or screenshots into `raw/` and copy mentor-approved drafts into Gmail, Outlook, WhatsApp, Discord, Slack, or Canva.
 
 If your school blocks GitHub or optional OAuth connectors, customize the one-page faculty request in [docs/IT_ADMIN_LETTER.md](IT_ADMIN_LETTER.md).
 
-## Step 5: Complete pre-flight and First Mission
+## Step 5: Start working right away
 
-1. Lead mentor finishes the 10-minute [docs/MENTOR_CHECKLIST.md](MENTOR_CHECKLIST.md).
-2. Student leads run the Day-1 kickoff prompt in [FIRST_MISSION.md](../FIRST_MISSION.md).
-3. Print or share the one-page [Subteam Role Quickstart Cards](cards/).
-4. Optionally add your team to [ADOPTERS.md](../ADOPTERS.md) via the 20-second GitHub Issue form; nothing is shared automatically.
+1. Confirm any `[PENDING MENTOR REVIEW]` items from [docs/MENTOR_CHECKLIST.md](MENTOR_CHECKLIST.md) (already started automatically during `INSTALL.md`).
+2. Print or share the one-page [Subteam Role Quickstart Cards](cards/) and run everyday prompts immediately. (If you used manual Option B without `INSTALL.md`, or want to refresh for a new season later, run the optional prompt in [FIRST_MISSION.md](../FIRST_MISSION.md).)
+3. Optionally add your team to [ADOPTERS.md](../ADOPTERS.md) via the 20-second GitHub Issue form; nothing is shared automatically, and opted-in teams can remove their records anytime via [`remove-team-data.yml`](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=remove-team-data.yml).

@@ -1,7 +1,36 @@
 {
   "schema_version": 1,
-  "note": "All presets use ${ENV_VAR} placeholders — NEVER commit literal API keys, bearer tokens, or OAuth secrets.",
+  "note": "All presets use ${ENV_VAR} placeholders; never commit literal API keys, bearer tokens, or OAuth secrets.",
   "presets": {
+    "google-workspace-mcp": {
+      "category": "email-drive",
+      "description": "Google Workspace MCP server for Drive, Gmail, Calendar, Docs, and Sheets. Enforce draft-only Gmail usage (never auto-send).",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@dguido/google-workspace-mcp"],
+      "env": {
+        "GOOGLE_CLIENT_ID": "${GOOGLE_CLIENT_ID}",
+        "GOOGLE_CLIENT_SECRET": "${GOOGLE_CLIENT_SECRET}",
+        "GOOGLE_WORKSPACE_SERVICES": "drive,gmail,calendar,docs,sheets"
+      },
+      "repo": "https://github.com/dguido/google-workspace-mcp"
+    },
+    "google-workspace-cli": {
+      "category": "email-drive",
+      "description": "Google Workspace CLI (@googleworkspace/cli): install with 'npm install -g @googleworkspace/cli', then run 'gws auth setup' and 'gws auth login'. Supports Drive, Gmail, Docs, Sheets, and Calendar via CLI, MCP, and --dry-run (draft-only).",
+      "transport": "stdio",
+      "command": "gws",
+      "args": ["mcp"],
+      "repo": "https://github.com/googleworkspace/cli"
+    },
+    "ms-365-mcp-server": {
+      "category": "email-drive",
+      "description": "Microsoft 365 MCP server for Outlook, OneDrive, SharePoint, and Calendar via Microsoft Graph API (--org-mode). Keep email draft-only; school tenants may require Entra ID admin consent.",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@softeria/ms-365-mcp-server", "--org-mode"],
+      "repo": "https://github.com/Softeria/ms-365-mcp-server"
+    },
     "basic-memory-local": {
       "category": "knowledge",
       "description": "Local Basic Memory MCP indexing knowledge/ Markdown + [[wikilinks]] with zero VPS.",

@@ -17,7 +17,7 @@ Every virtual workshop follows *FIRST* Youth Protection Program (YPP) and KVKK/G
 
 | Session | Timing | Audience | Concrete 45-minute outcome |
 | :--- | :--- | :--- | :--- |
-| Workshop 1: Pre-Season PR, Sponsors, and Grants Kickstart | October to November | PR/Business leads and mentors | Run the one-prompt AI install ([INSTALL.md](../INSTALL.md)) live, complete `FIRST_MISSION.md`, seed `knowledge/sponsors/pipeline.csv` and `knowledge/outreach/grants.csv`, and print a sample PDF from `addons/equipment-catalog/`. |
+| Workshop 1: Pre-Season PR, Sponsors, and Grants Kickstart | October to November | PR/Business leads and mentors | Run the auto-researching one-prompt AI install ([INSTALL.md](../INSTALL.md)) live, confirm the pre-filled Team Brain, seed `knowledge/sponsors/pipeline.csv` and `knowledge/outreach/grants.csv`, and print a sample PDF from `addons/equipment-catalog/`. |
 | Workshop 2: Build-Season Cross-Subteam and Impact Ledger Sync | January to February | Captains, Impact, CAD, Inventory, and Software leads | Set up the `mechanism-doc` Tech-to-PR loop, `bom-to-order` in-kind sponsor matching, `impact-evidence-vault` (`ID-###` proof mapping), and `robot-code-onboarding` safety checks. |
 | Workshop 3: Competition and Senior-Graduation Handoff Clinic | March to May | Strategy, Impact, and incoming next-year leads | Configure offline `frc_fetch.py` and `scouting-csv-analyst`, run `season-archive` for graduating seniors, and review optional sanitized Impact win sharing. |
 
@@ -26,8 +26,8 @@ Every virtual workshop follows *FIRST* Youth Protection Program (YPP) and KVKK/G
 | Time | Segment | Details |
 | :---: | :--- | :--- |
 | 0:00 to 0:05 | Welcome and YPP intro | Introduce the two YPP-screened adult mentors and IMC 4191 student hosts; review zero-telemetry and privacy rules. |
-| 0:05 to 0:15 | Live one-prompt install demo | Paste `Install OpenTeamHQ from https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ` for Team 0000, answer the 3 setup questions, and review generated configs and 13+-safe AI defaults. |
-| 0:15 to 0:30 | Hands-on sprint | Each attending team installs privately on their own computer, runs `FIRST_MISSION.md`, and finishes one real task (sponsor brief, equipment PDF, or outreach log entry). |
+| 0:05 to 0:15 | Live one-prompt install demo | Paste `Install OpenTeamHQ from https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ` for Team 0000, answer the 3 quick inputs, review the auto-researched confirmation card and automatic Mentor Pre-Flight Check, and cover 13+-safe AI defaults. |
+| 0:15 to 0:30 | Hands-on sprint | Each attending team installs privately on their own computer, confirms their auto-populated Team Brain, and finishes one real task (sponsor brief, equipment PDF, or outreach log entry). |
 | 0:30 to 0:42 | Live troubleshooting and Q&A | Resolve team-specific school IT, Drive/OneDrive, CAD BOM, WhatsApp/Slack, or Impact questions live. |
 | 0:42 to 0:45 | Wrap-up and confirmation link | Share the session `workshop_id` (for example, `WS-2027-01`) and link to [`workshop-confirmation.yml`](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=workshop-confirmation.yml). |
 

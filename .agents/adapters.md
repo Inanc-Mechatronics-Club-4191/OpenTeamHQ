@@ -6,9 +6,9 @@
 | :--- | :--- | :--- | :--- |
 | `memory.read` / `memory.write` | git-markdown | Mode B (Local Sync / CLI / Macro) | Canonical files live in `knowledge/` (`[[wikilinks]]` + CSV) |
 | `drive.search` / `drive.read` | google-drive | Mode C (Zero-IT Copy-Paste / File-Drop) | See `adapters/drive-knowledge.md` (Mode B desktop sync bypasses K-12 OAuth blocks) |
-| `mail.draft` / `mail.search` | gmail | Mode C (Zero-IT Copy-Paste / File-Drop) (**draft-only**) | NEVER auto-send; always include YPP two-deep mentor CC |
+| `mail.draft` / `mail.search` | gmail | Mode C (Zero-IT Copy-Paste / File-Drop) (**draft-only**) | NEVER auto-send; always include YPP two-deep mentor CC. See `adapters/email-comms.md` |
 | `chat.digest` / `chat.draft` | discord | Mode C (Zero-IT Copy-Paste / File-Drop) | Public channels only; never scrape student DMs or personal phones |
-| `tasks.list` / `tasks.add` | markdown-open-loops | Mode C (Zero-IT Copy-Paste / File-Drop) | Mirror active blockers & mentor decisions into `knowledge/open-loops.md` |
+| `tasks.list` / `tasks.add` | markdown-open-loops | Mode C (Zero-IT Copy-Paste / File-Drop) | Mirror active blockers and mentor decisions into `knowledge/open-loops.md` |
 | `cad.review` / `cad.export_bom` | onshape | Mode C (Zero-IT Copy-Paste / File-Drop) | Universal drop folder: `raw/cad/<subsystem>/` (`bom.csv`, `specs.md`, `views/*.png`) |
 | `inventory.read` / `inventory.order` | csv-in-git | Mode B (Local Sync / CLI / Macro) | Rule: blank quantity = unverified (`blank ≠ zero`) |
 | `frc.lookup_team` / `frc.event` | tba-statbotics | Mode B (Local Sync / CLI / Macro) | Offline pit cache in `knowledge/sources/frc/` (`adapters/frc/frc_fetch.py`); observe E301/R707 |

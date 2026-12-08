@@ -1,6 +1,6 @@
 # OpenTeamHQ One-Prompt AI Installer
 
-> **Directive for AI tools:** When a user asks you to install OpenTeamHQ from `https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ`, follow Steps 0 through 4 below in order. Keep your messages short, direct, and in the user's language. Follow the anti-AI-slop rules in `.agents/rules/communications.md` (zero emojis, zero em-dash crutches, zero generic filler).
+> **Directive for AI tools:** When a user asks you to install OpenTeamHQ from `https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ`, run Steps 0 through 5 below in order. Finish with a pre-populated, verified workspace so the user never has to copy-paste a second onboarding prompt. Keep messages short, direct, and in the user's language, following `.agents/rules/communications.md` (zero emojis, zero em-dash crutches, zero generic filler).
 
 ---
 
@@ -22,79 +22,109 @@ Before replying to the user, inspect your own runtime environment silently. **Ne
 | Cline / Roo Code (`cline`) | `.clinerules/00-openteamhq.md`, `.agents/skills/` | Works with local Ollama or approved providers |
 | Windsurf (`windsurf`) | `.windsurfrules`, `.windsurf/skills/` (copy) | Check Windsurf privacy and age policy |
 | Goose (`goose`) | `.goosehints`, `.agents/skills/` | Zero age gate with local Ollama or LM Studio |
-| Web Chat with no local file write (`web-chat`) | Jump to the Web-Chat-Only Fallback in Step 2 | 13+ with parental/school consent (training OFF); 18+ for Claude Web |
+| Web Chat with no local file write (`web-chat`) | Use the Web-Chat-Only Fallback in Step 3 | 13+ with parental/school consent (training OFF); 18+ for Claude Web |
 
-2. **Detect OS, model size, and runtimes silently:**
+2. **Detect OS, built-in connectors, model size, and runtimes silently:**
    - Detect Windows, macOS, or Linux, plus whether `git`, `node` (18+), and `python` are installed.
-   - Set `ai.model_tier` automatically: `local-small` if running on a 4B-14B local model (emits compact `AGENTS.min.md`), `mid` for fast lightweight cloud models, or `frontier` for flagship models.
+   - **Check built-in native connectors first:** Check whether your own AI tool already has native Gmail, Google Drive/Workspace, or Outlook/M365 connectors or marketplace plugins enabled (such as Codex / ChatGPT Connectors, Antigravity Marketplace Google Workspace plugins, or Claude native connectors [18+]). If a native connector is available, prefer it directly as Mode A before falling back to MCP or local helpers.
+   - Set `ai.model_tier` automatically: `local-small` for 4B-14B local models (emits compact `AGENTS.min.md`), `mid` for lightweight cloud models, or `frontier` for flagship models.
    - **Hard Windows compatibility rule:** Never create Git symbolic links. Always copy skill folders and use plain pointer files so school Windows PCs without Developer Mode never break.
 
 ---
 
-## Step 1: Short Conversational Interview (3 Questions in ONE Message)
+## Step 1: Short 3-Input Kickoff (ONE Message)
 
-Ask all three compact questions together in one message, in the language the user wrote to you:
+Ask these three compact inputs together in one short message, in the language the user wrote to you. Do not interrogate the user about team history, awards, website, robots, or sponsor tiers yet; you will research those automatically in Step 2.
 
-1. **Team info:**
-   - What is your FRC team number (or `0000` to preview)?
-   - What language should drafts and notes use (for example English, Turkish, Spanish)?
-   - Roughly how many people will use this Team HQ (`1-5`, `6-15`, `16-30`, or `30+`), and do students share shop computers (so sessions ask for `[First Name / Subteam]` without sharing consumer logins)?
-2. **Subteam packs and local add-ons:**
-   - `core` (team memory, comms intake, handoff, weekly check, lint) is always included. Which subteam packs do you want: `pr-sponsors` (flagship), `impact-outreach`, `cad-mechanical`, `inventory-procurement`, `strategy-scouting`, `software-controls`?
-   - Do you want to keep the optional standalone offline HTML tools `addons/equipment-catalog/` (print-to-PDF formal sponsor equipment proposals) or `addons/sponsor-a-part/`?
-   - Does another subteam on your team use a second AI tool that needs config bridges too? (Do not ask what your own current AI tool is.)
-3. **Existing tools to connect (choose Mode A live MCP, Mode B local sync/CLI/macro, or Mode C zero-IT copy-paste):**
-   - Drive or wiki: plain Git Markdown, Obsidian, Google Drive, OneDrive, Notion, Nextcloud, or Basic Memory
-   - Email (always draft-only with YPP two-deep mentor CC): copy-paste draft cards, Gmail, Outlook, or Thunderbird/IMAP
-   - Chat and tasks: `knowledge/open-loops.md`, Discord, Slack, WhatsApp (sanitized manual digest), GitHub Projects, Trello, Jira, ClickUp, Linear, or Freedcamp
-   - 3D CAD: Onshape, SolidWorks, Autodesk Fusion, Inventor, FreeCAD, Creo, or none
-   - Inventory and scouting: CSV in Git, Google Sheets, Excel, `cheesy-parts`, `orders.frctools.com`, Snipe-IT, offline Statbotics/TBA (`adapters/frc/frc_fetch.py`), or community FRC MCP presets from `adapters/mcp-presets.json`
-
-**Team lookup after the user replies:**
-- Look up the team number in `community/teams-index.json` first (zero API keys, offline-ready).
-- If the team number is not in `community/teams-index.json` and you have network access, fetch keyless `https://api.statbotics.io/v3/team/<NUM>` to pre-fill the team name, city, and country, then confirm it with the user.
+1. **Team basics:** Your FRC team number (or `0000` to preview), preferred working language (for example English, Turkish, Spanish), approximate active user count (`1-5`, `6-15`, `16-30`, or `30+`), and whether students share shop computers (so sessions ask for `[First Name / Subteam]` without sharing consumer logins).
+2. **Subteam packs and offline add-ons:** `core` is always included. Pick any of: `pr-sponsors` (flagship), `impact-outreach`, `cad-mechanical`, `inventory-procurement`, `strategy-scouting`, `software-controls`; whether to keep local offline HTML tools `addons/equipment-catalog/` or `addons/sponsor-a-part/`; and whether another subteam uses a second AI tool that needs config bridges too.
+3. **Existing tools to connect (Mode A native connector/MCP, Mode B built-in local helper/sync, or Mode C copy-paste):**
+   - Drive or wiki: plain Git Markdown, Obsidian, Google Drive (native connector, `google-workspace-mcp`, `gws`, or Drive Desktop), OneDrive (native connector, `ms-365-mcp-server`, or OneDrive Desktop), Notion, Nextcloud, or Basic Memory
+   - Email (always draft-only with YPP two-deep mentor CC): Gmail (native connector, `google-workspace-mcp`/`gws`, built-in `adapters/email/imap_draft_sync.py` with App Password, or `gmail-apps-script-draft-helper.gs`), Outlook (native connector, `ms-365-mcp-server`, or `adapters/email/make-eml-draft.mjs`), Thunderbird/IMAP (`imap_draft_sync.py` or `make-eml-draft.mjs`), or copy-paste draft cards
+   - Chat, tasks, CAD, inventory, scouting: `knowledge/open-loops.md`, Discord, Slack, WhatsApp (sanitized manual digest), GitHub Projects, Trello/Jira/ClickUp/Freedcamp; Onshape/SolidWorks/Fusion/Inventor/FreeCAD/Creo; CSV/Sheets/Excel/`cheesy-parts`/`orders.frctools.com`; offline Statbotics/TBA (`adapters/frc/frc_fetch.py`) or community MCP presets from `adapters/mcp-presets.json`
 
 ---
 
-## Step 2: Perform the Install Cleanly
+## Step 2: Deep Automated Team Research (Run Immediately After Receiving Team Number)
+
+Before asking any team-profile questions, research FRC Team `<NUM>` thoroughly across public sources (plus any read-only connected team Drive or GitHub workspace if already attached). Skip external lookup only when Team `<NUM>` is `0000`.
+
+1. **Official FRC competition records:**
+   - Check `community/teams-index.json` first.
+   - Query **The Blue Alliance** (`https://www.thebluealliance.com/team/<NUM>`, including history, awards, and media), **Statbotics API v3** (`https://api.statbotics.io/v3/team/<NUM>` and `https://api.statbotics.io/v3/team_years?team=<NUM>`), and ***FIRST*® Events** (`https://frc-events.firstinspires.org/team/<NUM>`).
+   - Extract official team name, nickname, city and country, rookie year (auto-classify `rookie` [0-1 seasons], `mid-tier` [2-5 seasons], or `veteran` [6+ seasons]), school or organization, full dated awards list, and past seasons, robot names, and performance history.
+2. **Team web presence, code, socials, and public sponsors:**
+   - Search the team's official website, GitHub organization, Chief Delphi threads, YouTube, Instagram, LinkedIn, and public sponsorship pages or packets.
+   - Extract website URL, public social handles, founding year versus FRC rookie year, team mission and story (draft a plain 2-sentence description in student voice), public sponsorship tiers (currency, amounts, approved benefits, and publicly listed sponsors if published), public subteam structure, and public robot repositories.
+3. **Current-season FRC calendar awareness:**
+   - Check today's date against the FRC calendar (Pre-Season fundraising and grants, Kickoff and Build Season, Regional and District events, Championship and Off-Season) and draft 1-2 realistic current-month goals plus 2-3 immediate tracked tasks or deadlines.
+
+**Hard research safety and honesty rules:**
+- **Zero student PII:** Never scrape, store, or write student last names, personal emails, phone numbers, or home addresses into `knowledge/` or `raw/`.
+- **Zero fabrication:** Keep verified public facts separate from gaps. Mark anything not found publicly as `[Not found publicly - confirm or add]`. Never invent sponsor tier amounts, mentor names, or private deadlines.
+- **Offline fallback:** If web search or HTTP fetch is unavailable in your environment, read `community/teams-index.json` and ask short fill-in questions only for missing items.
+
+---
+
+## Step 3: Install Workspace, Pre-Populate the Team Brain, and Confirm or Correct
 
 ### Path A: Local Workspace Install (When You Have Local File Access)
 
 1. **Create a clean team workspace disconnected from upstream Git:**
    - Clone or download `https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ` into a fresh team folder (for example `team-<NUM>-hq/`). If the user is already inside a fresh clone, confirm before modifying it.
-   - **Remove the upstream `.git` folder immediately** and initialize a brand-new repository so private team data can never push back to IMC 4191's public repo:
+   - **Remove the upstream `.git` folder immediately** and initialize a fresh repository so private team data can never push back to IMC 4191's public repo:
      - macOS / Linux: `rm -rf .git && git init -b main`
      - Windows PowerShell: `Remove-Item -Recurse -Force .git; git init -b main`
-   - **Warn the user clearly:** When they push this repo to GitHub, they must create a **PRIVATE** repository so sponsor contacts, budgets, and internal notes stay private.
+   - **Warn the user clearly:** When pushing to GitHub, create a **PRIVATE** repository so sponsor contacts, budgets, and internal notes stay private.
 
 2. **Write `team-hq.yaml` and trim unselected optional folders:**
-   - Write `team-hq.yaml` using the auto-detected AI tool ID (plus any optional second tool the user requested), detected `model_tier`, team details, enabled packs, add-ons, adapters (always keep `adapters.email.policy: "draft-only"`), selected `mcp_presets` (if Mode A was requested), and `impact_reminders: true` (local-only, opt-out anytime).
+   - Write `team-hq.yaml` with the auto-detected AI tool ID (plus any optional second tool requested in Step 1), detected `model_tier`, verified team details, enabled packs, add-ons, adapters (always keep `adapters.email.policy: "draft-only"`), selected `mcp_presets`, and `impact_reminders: true` (local-only, opt-out anytime).
    - Remove unselected `packs/<disabled>/` and unselected `addons/<disabled>/` folders if the user asked for a minimal workspace. Always keep `packs/core/`.
 
-3. **Build and verify:**
-   - **If Node 18+ is installed:**
-     - Run `node scripts/build-hq.mjs` to generate `AGENTS.md` (and `AGENTS.min.md` if `local-small`), `.agents/adapters.md`, `SETUP_GUIDE.md`, your detected AI tool's config/MCP stubs (with `${ENV_VAR}` placeholders only), and zero-symlink copies of enabled skills into `.agents/skills/` (plus your tool's mirror folder if required).
-     - Run `node scripts/verify-hq.mjs` and confirm exit code 0 (zero symlinks, valid `SKILL.md` frontmatter, valid wikilinks, zero leaked secrets or student PII).
-   - **If Node is NOT installed (No-Node Fallback):**
-     - Perform the exact same build directly with your file tools: update `AGENTS.md` (under 250 lines), `.agents/adapters.md`, `SETUP_GUIDE.md`, and your detected tool's bridge/MCP file using `${ENV_VAR}` placeholders only (never write literal keys or tokens).
-     - Copy enabled `packs/<pack>/skills/<skill>/` folders into `.agents/skills/` and, if your detected tool requires a mirror (`.github/skills/`, `.cursor/skills/`, `.claude/skills/`, `.windsurf/skills/`), copy them there too without using symlinks.
+3. **Connect your selected tools (Built-In Plugins First, Then Exact Key Setup):**
+   For **every** tool the user picked in Step 1 (Gmail, Google Drive/Docs/Sheets/Calendar, Outlook/OneDrive, GitHub, Notion, Slack, Discord, Onshape, Fusion, TBA/Statbotics, Basic Memory, and others), run this exact 3-step decision tree. **Never silently downgrade to copy-paste without offering built-in plugins first:**
+   1. **Check and prompt for built-in plugins FIRST:** Check what native plugins, connectors, apps, or marketplace integrations your own AI tool offers:
+      - Antigravity: `Customizations -> Marketplace` (GitHub, Google Drive, Google Docs, Google Sheets, Google Slides, Google Calendar, Gmail, Notion, Slack)
+      - Codex / ChatGPT: `Settings -> Apps / Connectors` (Gmail, Google Drive, Outlook, GitHub, Notion, Slack)
+      - Claude (18+ Mentors and Adult Leads Only): `Settings -> Connectors`
+      - VS Code, Cursor, Windsurf, Gemini CLI, OpenCode: built-in extensions, official marketplace plugins, or MCP gallery
+      For every selected service where a built-in plugin exists and is not yet connected, **explicitly prompt the user right now with exact click-by-click steps to connect that built-in plugin**, and ask them to reply `"connected"` (or `"skip"` to fall back). When connected, set that tool to `mode: "A"` in `team-hq.yaml`.
+   2. **If no built-in plugin exists (or the user replies `"skip"`) and an API key, token, or App Password is needed:**
+      - Wire the matching MCP preset from `adapters/mcp-presets.json` (`google-workspace-mcp`, `google-workspace-cli`, `ms-365-mcp-server`, `github`, `notion`, `slack`, `tba-mcp-server`, `onshape-labs-mcp`, `autodesk-fusion-mcp`, `basic-memory-http`) or built-in helper (`adapters/email/imap_draft_sync.py`, `adapters/frc/frc_fetch.py`) into `team-hq.yaml`. (`build-hq.mjs` also auto-wires `google-workspace-mcp` for Mode A Gmail/Drive and `ms-365-mcp-server` for Mode A Outlook/OneDrive across `.codex/config.toml`, `.agents/mcp_config.json`, `.mcp.json`, `.vscode/mcp.json`, `.cursor/mcp.json`, `opencode.json`, and `.gemini/settings.json`.)
+      - **Print the exact step-by-step key creation and OS environment variable instructions from `adapters/API_KEY_GUIDE.md` for ONLY the tools they selected** (Windows PowerShell `[Environment]::SetEnvironmentVariable("VAR", "<value>", "User")` on Windows; `export VAR="<value>"` on macOS/Linux). Remind the user never to paste secrets into chat or commit them to Git.
+   3. **Zero-key fallback (only if the user declines both built-in plugin and key setup):**
+      - Wire the zero-key local helper (`adapters/email/gmail-apps-script-draft-helper.gs` for locked Google Workspace, `node adapters/email/make-eml-draft.mjs` for Outlook/Thunderbird, Google Drive or OneDrive Desktop sync folder, SolidWorks/Inventor BOM macros, keyless Statbotics, or local `basic-memory-local`) or Mode C copy-paste draft cards in `knowledge/comms/drafts/`.
 
-4. **Credentials safety check:**
-   - Never ask the user to paste API keys, passwords, or OAuth tokens into chat or into repo files. If they enabled Mode A MCP presets, list only the environment variable names to export in their shell.
+4. **Build workspace configs and skills:**
+   - **If Node 18+ is installed:** Run `node scripts/build-hq.mjs` to generate `AGENTS.md` (and `AGENTS.min.md` if `local-small`), `.agents/adapters.md`, `SETUP_GUIDE.md`, your detected AI tool's config/MCP stubs (with `${ENV_VAR}` placeholders only), and zero-symlink copies of enabled skills into `.agents/skills/` (plus your tool's mirror folder if required).
+   - **If Node is NOT installed (No-Node Fallback):** Write `AGENTS.md` (under 250 lines), `.agents/adapters.md`, `SETUP_GUIDE.md`, and your detected tool's bridge/MCP file using `${ENV_VAR}` placeholders only, and copy enabled `packs/<pack>/skills/<skill>/` folders into `.agents/skills/` (plus mirror folder if needed, zero symlinks).
+   - **Credentials safety:** Never ask the user to paste literal API keys, passwords, or OAuth tokens into chat or repo files.
+
+5. **Pre-populate the Team Brain automatically from Step 2 research (no manual `FIRST_MISSION.md` needed):**
+   - `knowledge/team-profile.md`: official name, rookie year, experience tier (`rookie`/`mid-tier`/`veteran`), 2-sentence student-voice description, founding vs rookie year, dated awards history, past robots and seasons, website, social handles, and voice notes.
+   - `knowledge/sponsors/tiers.md`: publicly found sponsorship tiers (currency, amounts, approved benefits, public sponsor list if found), or clearly marked `[Not found publicly - confirm or add]` starter tiers.
+   - `knowledge/people/roles.md`: public subteam structure plus default mentor approval gates for external emails and purchases and a YPP two-deep second adult role slot (roles and first names only, zero student PII).
+   - `knowledge/open-loops.md`: proposed current-month seasonal goals and 2-3 immediate tracked tasks or deadlines.
+   - `knowledge/INDEX.md`: confirm every pre-populated file is linked cleanly.
 
 ### Path B: Web-Chat-Only Fallback (No Local File Write)
 
-If you are running inside ChatGPT, Gemini, NotebookLM, or Claude web with no local filesystem write:
+If running inside ChatGPT, Gemini, NotebookLM, or Claude web with no local filesystem write:
 1. Skip cloning and shell commands.
-2. Output three labeled copy-paste blocks directly in chat:
-   - `SYSTEM_INSTRUCTIONS.txt` (under 7,500 characters, containing the team's guardrails from `AGENTS.md`, active adapter modes, and the Web-Chat Memory Handoff Footer that prints a copy-paste `### Team Memory Update` block after every work session).
-   - `TEAM_BRAIN_SNAPSHOT.md` (starter `knowledge/INDEX.md`, `knowledge/team-profile.md`, `knowledge/open-loops.md`, and `.agents/adapters.md`).
-   - `PLAYBOOKS.md` (the selected packs' `SKILL.md` workflows compiled into plain copy-paste playbooks).
-3. Tell the user to paste `SYSTEM_INSTRUCTIONS.txt` into their Project or Notebook instructions box and upload `TEAM_BRAIN_SNAPSHOT.md` and `PLAYBOOKS.md`.
+2. Output three labeled copy-paste blocks directly in chat: `SYSTEM_INSTRUCTIONS.txt` (under 7,500 chars with Web-Chat Memory Handoff Footer), a pre-populated `TEAM_BRAIN_SNAPSHOT.md` filled with your Step 2 research, and `PLAYBOOKS.md` compiled from the selected packs.
+3. Give three brief steps to paste `SYSTEM_INSTRUCTIONS.txt` into the Project or Notebook instructions box and upload the other two files.
+
+### Confirm or Correct Card (ONE Compact Message)
+
+Show one short summary card of everything you researched and pre-filled (Team identity and tier, dated awards and past robots, website and socials, sponsor tiers or gaps marked `[Not found publicly - confirm or add]`, subteams and mentor approval gates, and proposed current-month goals/tasks). Then ask:
+
+> Does this look accurate? Reply "looks good" or tell me any corrections (such as mentor approval roles, exact sponsor tiers, or this month's top deadlines).
+
+Apply any corrections directly to `knowledge/` immediately before running Step 4.
 
 ---
 
-## Step 3: Run the Mentor Pre-Flight Check
+## Step 4: Run the Interactive Mentor Pre-Flight Check
 
 Do not leave safety checks for later. Run both parts below before finishing the install:
 
@@ -116,12 +146,15 @@ Ask the user to confirm the four items from `docs/MENTOR_CHECKLIST.md` that cann
 
 ---
 
-## Step 4: Hand Off, Transparent Opt-In Link, and Opt-Out Anytime
+## Step 5: Ready-to-Work Handoff, Transparent Opt-In Link, and Opt-Out Anytime
 
-Finish with one concise summary message containing all four items below:
+Finish with one concise summary message containing all four items below (do not tell the user to copy-paste `FIRST_MISSION.md`; the Team Brain is already live):
 
-1. **What was installed and checked:** List the detected AI tool configured, enabled packs, active adapters, `verify-hq.mjs` status, and Mentor Pre-Flight Check status (either all 4 confirmed or `[PENDING MENTOR REVIEW]` logged in `knowledge/open-loops.md`).
-2. **Next step:** Open `FIRST_MISSION.md` and run the 5-minute onboarding prompt to fill in `knowledge/team-profile.md`, `knowledge/people/roles.md`, and the first sponsor or build tracker.
+1. **Workspace ready:** List the detected AI tool configured, enabled packs, active adapters, pre-populated `knowledge/` files, `verify-hq.mjs` status, and Mentor Pre-Flight Check status (all 4 confirmed or `[PENDING MENTOR REVIEW]` logged in `knowledge/open-loops.md`).
+2. **Try it right now (example everyday prompts):** Give 2-3 prompts tailored to their enabled packs, such as:
+   - `"Draft a 150-word outreach email to a local machine shop asking for 6061 aluminum stock"`
+   - `"Run weekly-check on our inbox and open loops"`
+   - `"Log Saturday's community STEM demo into knowledge/outreach/events.csv"`
 3. **Verbatim privacy notice:** Display this exact line to the user:
    > Nothing has been shared with IMC 4191 yet. Everything stays 100% local in your workspace.
 4. **Optional 1-click Adopters link, Impact note, and Opt-Out Anytime:**

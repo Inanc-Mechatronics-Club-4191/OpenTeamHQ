@@ -20,19 +20,31 @@ Keep your AI tool permission preset on Default / Ask-Before-Write. Never enable 
 ## Step 3: Connect your selected tools
 - **Active Packs:** `core`, `pr-sponsors`, `impact-outreach`, `cad-mechanical`, `inventory-procurement`, `strategy-scouting`, `software-controls`
 - **Active Add-Ons:** `addons/equipment-catalog`
-- **Gmail (Draft-Only):** Keep email drafts in `knowledge/comms/drafts/` or Gmail Drafts only. If school Google Workspace blocks third-party OAuth (`Error 400: access_not_configured`), stay in Mode C copy-paste or send IT `docs/IT_ADMIN_LETTER.md`.
-- **Google Drive:** Drop exported summaries into `knowledge/sources/`, or connect Drive inside your AI tool if school IT allows it.
+- **Gmail (Mode C, Draft-Only):** Save reviewed drafts in `knowledge/comms/drafts/` to paste into Gmail. Whenever you want direct Inbox/Sent sync and native Gmail Draft saving, switch `adapters.email.mode` to `B` for built-in `adapters/email/imap_draft_sync.py` or `adapters/email/gmail-apps-script-draft-helper.gs`, or `A` for native connectors / `google-workspace-mcp`.
+- **Google Drive:** Drop exported summaries into `knowledge/sources/`, use Google Drive Desktop sync (Mode B), or enable `google-workspace-mcp` / `gws` (Mode A).
 - **3D CAD (onshape):** Drop exported `bom.csv`, `specs.md`, and PNG views into `raw/cad/<subsystem>/` (see `adapters/cad/README.md`). Students own all CAD design; AI assists with BOMs, rule checklists, and documentation.
 - **Competition Scouting (Offline Pit Mode):** Before entering the venue, run `python adapters/frc/frc_fetch.py --event <EVENT_KEY> --team 0000` to cache Statbotics (and TBA if `TBA_API_KEY` is set) into `knowledge/sources/frc/`. Per FRC E301 / R707, never set up team Wi-Fi routers or hotspots inside competition venues.
 
+### Built-In AI Tool Plugins First (No API Key Needed When Available)
+Check your AI tool's native plugins before creating manual API keys:
+- **Google Antigravity:** Open `Customizations -> Marketplace` to connect built-in plugins (GitHub, Google Drive, Docs, Sheets, Slides, Calendar, Gmail, Notion, Slack).
+- **VS Code / Cursor / Windsurf:** Check built-in extensions or the MCP gallery for your selected services before configuring manual API keys.
+
+### API Keys and Environment Variables for Your Selected Tools
+Never paste secrets into chat or commit them to Git. Export locally using Windows PowerShell (`[Environment]::SetEnvironmentVariable("VAR", "<value>", "User")`) or macOS/Linux (`export VAR="<value>"`):
+- **The Blue Alliance Read Key (`TBA_API_KEY`, optional):** Sign in at `https://www.thebluealliance.com/account` -> Read API Keys -> Add New Key -> export `TBA_API_KEY`. (Statbotics v3 works keyless without any API key.)
+Full reference: `adapters/API_KEY_GUIDE.md`.
+
 To change tools or add packs later, edit `team-hq.yaml` or run `npm run setup`, then run `npm run build`.
 
-## Step 4: Run your read-only Day-1 check
-Paste this into your first chat to confirm your AI tool reads the guardrails:
+## Step 4: Run a read-only check (or refresh later)
+If you installed via `INSTALL.md`, your AI already researched your team's public history, populated `knowledge/`, and walked through the Mentor Pre-Flight Check. You can start working right away.
+
+If you set up manually without `INSTALL.md` (or want to test a newly added AI tool), paste this read-only verification prompt into chat:
 
 > This is the OpenTeamHQ workspace for FRC Team 0000 (Your Team Name). Read AGENTS.md, .agents/adapters.md, knowledge/INDEX.md, and knowledge/open-loops.md. This first check is strictly read-only: do not edit files or send messages. Report: (1) our enabled packs and active adapters, (2) who approves external actions under our guardrails, (3) what a blank inventory quantity means and how our sponsor states work, and (4) which tools are ready now versus needing setup. Reply in en.
 
-After that check passes, open `FIRST_MISSION.md` and run the 5-minute onboarding prompt to fill in `knowledge/team-profile.md` and your first sponsor or build checklist.
+For optional seasonal refreshes or onboarding a new teammate later, use `FIRST_MISSION.md`.
 
 ---
 
