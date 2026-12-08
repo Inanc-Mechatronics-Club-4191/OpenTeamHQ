@@ -26,7 +26,7 @@ Every virtual workshop follows *FIRST* Youth Protection Program (YPP) and KVKK/G
 | Time | Segment | Details |
 | :---: | :--- | :--- |
 | 0:00 to 0:05 | Welcome and YPP intro | Introduce the two YPP-screened adult mentors and IMC 4191 student hosts; review zero-telemetry and privacy rules. |
-| 0:05 to 0:15 | Live one-prompt install demo | Paste `Install OpenTeamHQ from https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ` for Team 0000, answer the 3 quick inputs, review the auto-researched confirmation card and automatic Mentor Pre-Flight Check, and cover 13+-safe AI defaults. |
+| 0:05 to 0:15 | Live one-prompt install demo | Paste `Install OpenTeamHQ from https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ` for Team 0000, answer the 4 quick inputs (team, packs, apps, and email sending mode), review the auto-researched confirmation card and automatic Mentor Pre-Flight Check, and cover 13+-safe AI defaults. |
 | 0:15 to 0:30 | Hands-on sprint | Each attending team installs privately on their own computer, confirms their auto-populated Team Brain, and finishes one real task (sponsor brief, equipment PDF, or outreach log entry). |
 | 0:30 to 0:42 | Live troubleshooting and Q&A | Resolve team-specific school IT, Drive/OneDrive, CAD BOM, WhatsApp/Slack, or Impact questions live. |
 | 0:42 to 0:45 | Wrap-up and confirmation link | Share the session `workshop_id` (for example, `WS-2027-01`) and link to [`workshop-confirmation.yml`](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=workshop-confirmation.yml). |

@@ -15,7 +15,7 @@ We rebuilt it as OpenTeamHQ (MIT License) with no setup website or server. Paste
 Install OpenTeamHQ from https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ
 ```
 
-Your AI reads `INSTALL.md`, detects its client and OS, takes three quick inputs (team, packs, and Drive/Email/Chat/CAD apps), researches your public TBA/*FIRST* history, awards, robots, website, and sponsor tiers, pre-fills your private workspace, and asks you to confirm before running the Mentor Pre-Flight Checklist.
+Your AI reads `INSTALL.md`, detects its client and OS, takes four quick inputs (team, packs, Drive/Email/Chat/CAD apps, and email sending mode), researches your public TBA/*FIRST* history, awards, robots, website, and sponsor tiers, pre-fills your private workspace, and asks you to confirm before running the Mentor Pre-Flight Checklist.
 
 ### How we use it every week
 

@@ -1,6 +1,6 @@
 # How to Set Up OpenTeamHQ
 
-OpenTeamHQ uses a single one-prompt AI install flow ([INSTALL.md](../INSTALL.md)). There is no setup website to visit and no need to tell the installer which AI tool or operating system you run. Your AI reads `INSTALL.md`, detects its own environment, asks three short questions, and configures your private workspace locally.
+OpenTeamHQ uses a single one-prompt AI install flow ([INSTALL.md](../INSTALL.md)). There is no setup website to visit and no need to tell the installer which AI tool or operating system you run. Your AI reads `INSTALL.md`, detects its own environment, asks four brief questions, and configures your private workspace locally.
 
 ## Step 1: Choose your setup path
 
@@ -15,10 +15,11 @@ Install OpenTeamHQ from https://github.com/Inanc-Mechatronics-Club-4191/OpenTeam
 What happens next:
 
 1. Your AI reads [INSTALL.md](../INSTALL.md) and detects its own client paths, operating system, built-in Gmail/Drive/Outlook connectors, and available runtimes (`git`, `node`, `python`) without asking you.
-2. It asks three brief questions in your language:
+2. It asks four brief questions in your language:
    - **Team info:** FRC team number (or `0000`), working language (`team_language`), active user count bucket, and whether students share shop PCs (`shared_workstation_attribution`).
    - **Subteam packs and offline local tools:** Which of the six Day-1 packs to enable (`pr-sponsors`, `impact-outreach`, `cad-mechanical`, `inventory-procurement`, `strategy-scouting`, `software-controls`) and whether to keep `addons/equipment-catalog/` or `addons/sponsor-a-part/`.
    - **Existing team tools:** Drive/Wiki, email, chat/tasks, 3D CAD, inventory, and scouting/code tools to connect.
+   - **Email sending mode:** `draft-only` (default), `approved-send` (mentors only), or `approved-send` (mentors + captains/PR leads or custom roles in `adapters.email.allowed_senders`; unattended scheduled jobs always stay `draft-only`).
 3. **Deep automated team research:** Before asking profile questions, your AI researches your team across `community/teams-index.json`, The Blue Alliance, Statbotics API v3, *FIRST* Events, your official website, GitHub org, Chief Delphi, social profiles, and public sponsor pages (never storing student PII, and marking anything unavailable publicly as `[Not found publicly - confirm or add]`).
 4. **Local install, pre-filled Team Brain, and one confirmation check:** It clones the repo, strips upstream `.git`, runs `git init -b main` so private data never pushes to IMC 4191, builds only your selected configs with zero Git symlinks, pre-fills `team-profile.md`, `tiers.md`, `roles.md`, and `open-loops.md`, and shows one compact confirmation card so you can confirm or correct details instead of answering a long questionnaire. If you are in a browser web chat with no local file write, it outputs the compiled system instructions, snapshot, and playbooks directly in chat.
 5. **Automatic Mentor Pre-Flight Check:** Your AI runs `npm run verify` and walks through the four human checks from `docs/MENTOR_CHECKLIST.md` (logging `[PENDING MENTOR REVIEW]` to `knowledge/open-loops.md` if a student installs alone). Push your new local repository to a **PRIVATE** GitHub repository owned by your team.
@@ -34,7 +35,7 @@ Use this path if you prefer configuring everything yourself without an AI instal
    npm run setup
    ```
    This requires Node.js 18+ and installs zero third-party npm packages.
-4. `scripts/setup.mjs` asks the same team, pack, and tool questions, writes `team-hq.yaml`, generates `SETUP_GUIDE.md` and config files, and checks for leaked secrets via `npm run verify`.
+4. `scripts/setup.mjs` asks the same four team, pack, tool, and email-mode questions, writes `team-hq.yaml`, generates `SETUP_GUIDE.md` and config files, and checks for leaked secrets via `npm run verify`.
 
 To enable another pack or change tools later, edit `team-hq.yaml` and run `npm run build`.
 

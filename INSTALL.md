@@ -32,16 +32,22 @@ Before replying to the user, inspect your own runtime environment silently. **Ne
 
 ---
 
-## Step 1: Short 3-Input Kickoff (ONE Message)
+## Step 1: Short 4-Input Kickoff (ONE Message)
 
-Ask these three compact inputs together in one short message, in the language the user wrote to you. Do not interrogate the user about team history, awards, website, robots, or sponsor tiers yet; you will research those automatically in Step 2.
+Ask these four compact questions together in one short message, in the language the user wrote to you. Do not interrogate the user about team history, awards, website, robots, or sponsor tiers yet; you will research those automatically in Step 2.
 
 1. **Team basics:** Your FRC team number (or `0000` to preview), preferred working language (for example English, Turkish, Spanish), approximate active user count (`1-5`, `6-15`, `16-30`, or `30+`), and whether students share shop computers (so sessions ask for `[First Name / Subteam]` without sharing consumer logins).
 2. **Subteam packs and offline add-ons:** `core` is always included. Pick any of: `pr-sponsors` (flagship), `impact-outreach`, `cad-mechanical`, `inventory-procurement`, `strategy-scouting`, `software-controls`; whether to keep local offline HTML tools `addons/equipment-catalog/` or `addons/sponsor-a-part/`; and whether another subteam uses a second AI tool that needs config bridges too.
 3. **Existing tools to connect (Mode A native connector/MCP, Mode B built-in local helper/sync, or Mode C copy-paste):**
    - Drive or wiki: plain Git Markdown, Obsidian, Google Drive (native connector, `google-workspace-mcp`, `gws`, or Drive Desktop), OneDrive (native connector, `ms-365-mcp-server`, or OneDrive Desktop), Notion, Nextcloud, or Basic Memory
-   - Email (with YPP two-deep mentor CC): Gmail (native connector, `google-workspace-mcp`/`gws`, built-in `adapters/email/imap_draft_sync.py` with App Password, or `gmail-apps-script-draft-helper.gs`), Outlook (native connector, `ms-365-mcp-server`, or `adapters/email/make-eml-draft.mjs`), Thunderbird/IMAP (`imap_draft_sync.py` or `make-eml-draft.mjs`), or copy-paste draft cards. Also ask whether they want **`draft-only` (default)** or opt-in **`approved-send`** (and if `approved-send`, which roles or subteams are allowed to approve and send emails, such as mentors only [recommended], mentors + captains, mentors + PR/sponsorship leads, or custom roles; note that scheduled runs always stay `draft-only`).
+   - Email client (with YPP two-deep mentor CC): Gmail (native connector, `google-workspace-mcp`/`gws`, built-in `adapters/email/imap_draft_sync.py` with App Password, or `gmail-apps-script-draft-helper.gs`), Outlook (native connector, `ms-365-mcp-server`, or `adapters/email/make-eml-draft.mjs`), Thunderbird/IMAP (`imap_draft_sync.py` or `make-eml-draft.mjs`), or copy-paste draft cards
    - Chat, tasks, CAD, inventory, scouting: `knowledge/open-loops.md`, Discord, Slack, WhatsApp (sanitized manual digest), GitHub Projects, Trello/Jira/ClickUp/Freedcamp; Onshape/SolidWorks/Fusion/Inventor/FreeCAD/Creo; CSV/Sheets/Excel/`cheesy-parts`/`orders.frctools.com`; offline Statbotics/TBA (`adapters/frc/frc_fetch.py`) or community MCP presets from `adapters/mcp-presets.json`
+4. **Email sending policy (whenever email is used):**
+   - **Multi-agent UI directive:** This rule applies to every AI agent and UI (Antigravity `ask_question`, Claude Code `AskUserQuestion`, Codex/ChatGPT option cards, Cursor/Copilot/Windsurf quick-pick prompts, Gemini CLI, OpenCode, Cline, Goose, Web Chat, and numbered chat replies). **Never merge Question 4 into Question 3 (existing tools) or mentor-presence checks.** Ask Email sending policy as its own separate question and **always display all three explicit options below** (never omit `approved-send`):
+     1. **`draft-only` (default):** AI saves editable drafts only; humans click Send manually.
+     2. **`approved-send` (mentors only):** AI shows exact `To`, `CC`, `Subject`, `Body`, and `Attachments` and sends only after a mentor explicitly approves.
+     3. **`approved-send` (mentors + captains or PR/sponsorship leads, or custom roles):** AI shows the exact draft and sends only after an authorized role approves (confirm the exact roles for `adapters.email.allowed_senders`).
+   - Unattended or scheduled jobs always stay `draft-only`.
 
 ---
 

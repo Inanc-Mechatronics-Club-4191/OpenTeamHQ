@@ -44,8 +44,8 @@ adapters:
   email:
     provider: "gmail"
     mode: "C"
-    policy: "draft-only"          # draft-only (default) | approved-send (opt-in; requires exact preview + authorized approver)
-    allowed_senders:              # Used when policy is approved-send (e.g. mentors, captain, pr-lead); scheduled runs always stay draft-only
+    policy: "draft-only"
+    allowed_senders:
       - mentors
   chat:
     provider: "discord"

@@ -172,15 +172,24 @@ async function main() {
         cfg.adapters.email.provider
       );
       cfg.adapters.email.mode = (await ask(rl, "   Email mode (A | B | C)", cfg.adapters.email.mode)).toUpperCase();
+      console.log("   Email sending policy (scheduled/unattended runs always stay draft-only):");
+      console.log("     1 = draft-only (default: AI saves editable drafts only)");
+      console.log("     2 = approved-send (mentors only: exact preview + mentor confirmation)");
+      console.log("     3 = approved-send (custom roles/subteams, e.g. mentors, captain, pr-lead)");
+      const defaultPolicyChoice =
+        cfg.adapters.email.policy === "approved-send"
+          ? cfg.adapters.email.allowed_senders?.length === 1 && cfg.adapters.email.allowed_senders[0] === "mentors"
+            ? "2"
+            : "3"
+          : "1";
       const emailPolicyInput = (
-        await ask(
-          rl,
-          "   Email sending policy (draft-only [default] | approved-send [opt-in]; scheduled runs always draft-only)",
-          cfg.adapters.email.policy
-        )
+        await ask(rl, "   Choose email sending policy (1 | 2 | 3, or draft-only / approved-send)", defaultPolicyChoice)
       ).toLowerCase();
-      cfg.adapters.email.policy = emailPolicyInput === "approved-send" ? "approved-send" : "draft-only";
-      if (cfg.adapters.email.policy === "approved-send") {
+      if (emailPolicyInput === "2") {
+        cfg.adapters.email.policy = "approved-send";
+        cfg.adapters.email.allowed_senders = ["mentors"];
+      } else if (emailPolicyInput === "3" || emailPolicyInput === "approved-send") {
+        cfg.adapters.email.policy = "approved-send";
         const senderInput = await ask(
           rl,
           "   Roles/subteams allowed to approve and send emails (comma-separated, e.g. mentors, captain, pr-lead)",
@@ -191,6 +200,8 @@ async function main() {
           .map((s) => s.trim())
           .filter(Boolean);
         cfg.adapters.email.allowed_senders = parsedSenders.length > 0 ? parsedSenders : ["mentors"];
+      } else {
+        cfg.adapters.email.policy = "draft-only";
       }
 
       cfg.adapters.chat.provider = await ask(
