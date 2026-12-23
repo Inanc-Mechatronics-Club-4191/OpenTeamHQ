@@ -12,7 +12,8 @@
     "build": "node scripts/build-hq.mjs",
     "verify": "node scripts/verify-hq.mjs",
     "impact:dossier": "node scripts/export-impact-dossier.mjs",
-    "test": "node scripts/build-hq.mjs && node scripts/verify-hq.mjs"
+    "test:registry": "node --test registry/*.test.mjs",
+    "test": "node scripts/build-hq.mjs && node scripts/verify-hq.mjs && npm run test:registry"
   },
   "keywords": [
     "frc",

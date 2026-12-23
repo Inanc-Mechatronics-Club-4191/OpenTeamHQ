@@ -39,7 +39,7 @@
 - Optional fallback CLI setup: `npm run setup`
 - Rebuild configs and skills from `team-hq.yaml`: `npm run build`
 - Verify guardrails, wikilinks, zero symlinks, and zero leaked secrets: `npm run verify`
-- **Local Impact Reminder (Enabled, Opt-Out):** At most once every 30 days, and only when `knowledge/sponsors/impact-ledger.csv` contains confirmed, unshared `direct_assist` or `workflow_assisted` wins, note that nothing has been shared with IMC 4191 yet and offer `/share-impact-win`. Disable this anytime by setting `impact_reminders: false` in `team-hq.yaml`.
+- **Local Impact Reminder (Enabled, Opt-Out):** At most once every 30 days, and only when `knowledge/sponsors/impact-ledger.csv` contains confirmed, unshared `direct_assist` or `workflow_assisted` wins, note that this Impact win has not been shared with IMC 4191 yet and offer `/share-impact-win`. Disable this anytime by setting `impact_reminders: false` in `team-hq.yaml`.
 
 ## WEB-CHAT MEMORY HANDOFF RULE (REQUIRED)
 Because this chat cannot edit repository files directly, end every substantive response with a short copy-paste block:

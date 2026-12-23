@@ -543,7 +543,7 @@ export function renderAgentsMd(rawConfig) {
     : `- **Workstation Attribution:** Stamp meeting digests, decisions, and drafts with \`[First Name / Subteam]\` (never full student names or personal emails).`;
 
   const reminderLine = cfg.impact_reminders
-    ? `- **Local Impact Reminder (Enabled, Opt-Out):** At most once every 30 days, and only when \`knowledge/sponsors/impact-ledger.csv\` contains confirmed, unshared \`direct_assist\` or \`workflow_assisted\` wins, note that nothing has been shared with IMC 4191 yet and offer \`/share-impact-win\`. Disable this anytime by setting \`impact_reminders: false\` in \`team-hq.yaml\`.`
+    ? `- **Local Impact Reminder (Enabled, Opt-Out):** At most once every 30 days, and only when \`knowledge/sponsors/impact-ledger.csv\` contains confirmed, unshared \`direct_assist\` or \`workflow_assisted\` wins, note that this Impact win has not been shared with IMC 4191 yet and offer \`/share-impact-win\`. Disable this anytime by setting \`impact_reminders: false\` in \`team-hq.yaml\`.`
     : `- **Local Impact Reminder:** Disabled (\`impact_reminders: false\`). Zero data is ever sent automatically.`;
 
   const langRule =
@@ -807,7 +807,6 @@ export function renderHarnessConfigs(rawConfig, mcpPresetsDoc = { presets: {} })
 export function renderSetupGuideMd(rawConfig) {
   const cfg = normalizeConfig(rawConfig);
   const enabledPacks = getEnabledPacks(cfg);
-  const adopterUrl = buildAdopterIssueUrl(cfg);
 
   const toolChecklist = cfg.ai.harnesses
     .map((h) => {
@@ -1063,12 +1062,8 @@ For optional seasonal refreshes or onboarding a new teammate later, use \`FIRST_
 
 ---
 
-## Optional: Add your team to \`ADOPTERS.md\` and \`community/IMPACT_WALL.md\`
-Nothing has been shared with IMC 4191 yet. Everything stays 100% local in your workspace with zero telemetry or tracking.
-
-If your team adopts OpenTeamHQ and wants a README badge on \`ADOPTERS.md\` (and wants to help IMC 4191 document community reach), a student or mentor can submit this pre-filled GitHub Issue containing team-level metadata only (zero personal data):
-
-- [Register Team ${cfg.team.number} on OpenTeamHQ ADOPTERS.md](${adopterUrl})
+## Team number sharing
+Interactive setup tells you how your team number is listed with Team 4191 on GitHub and offers **No** to keep it private. Check [Adopters](ADOPTERS.md) for the public list, an optional profile and removal instructions. Your team size and tool choices are not part of the number report.
 
 Later, if OpenTeamHQ helps your team secure a sponsor, grant, or in-kind material donation, run \`/share-impact-win\` to review a privacy-sanitized milestone for \`community/IMPACT_WALL.md\` and request a signed International *FIRST*® Collaboration Letter (\`community/COLLABORATION_LETTER_TEMPLATE.md\`).
 `;

@@ -1,38 +1,27 @@
-# Privacy Policy and Zero-Telemetry Promise
+# OpenTeamHQ data privacy
 
-**Project:** OpenTeamHQ, by IMC 4191 (İnanç Mechatronics Club, *FIRST*® Robotics Competition Team 4191, Gebze, Türkiye)  
-**License:** MIT  
-**Last Updated:** 2026-12-08
+23 December 2026 · Team 4191, İnanç Mechatronics Club
 
-> **Summary: zero telemetry, zero spyware, zero student PII.**  
-> OpenTeamHQ runs 100% locally in your workspace and lives purely on GitHub. There is no hosted setup website, no analytics script, no tracking pixel, no cookie, no IP logging, and no background network call. Nothing leaves your computer unless a student and mentor explicitly submit an optional GitHub Issue or organizational confirmation.
+**Only your FRC team number will be shared with Team 4191 and added to the public OpenTeamHQ Adopters list on GitHub. Choose No to keep it private.** Sharing is on by default when you set up a team. You can install and use OpenTeamHQ either way. Read the [User agreement](USER_AGREEMENT.md) before continuing.
 
----
+## 1. What setup sends
 
-## 1. Zero-Telemetry Architecture
+- Setup asks before it reports anything. Typing a number searches a local directory. Choosing No, leaving the installer number blank, canceling setup, opening a folder, using the demo and running unattended builds do not send a registration.
+- If you leave sharing on, the Windows installer passes your choice to the app on this computer. The app checks for the registry when it first opens and sends the number once. If you set up a new workspace in the app, it reports only after the folder is created. Previously reported numbers do not need a second submission.
+- The only application field sent to the Team 4191 registry at `https://openteamhq.imc4191.org/v1/adopters` is `team_number`. No name, location, workspace files, sponsor contacts, AI choices, usage statistics, GitHub account, device identifier or login travels in the registration. Network infrastructure necessarily handles connection details such as IP addresses. The registry application does not record them.
+- A service account writes the number to [ADOPTERS.md](ADOPTERS.md) and `community/adopters.json` in the public GitHub repository. GitHub records the time of the commit. Anyone may connect a team number with its public identity. Number-only reports do not establish ownership, team size, active use or verified assistance.
+- A local preference records your choice and result. If a connection fails, setup still works. The app does not queue a later retry. Check the list and use Settings to retry if needed. Choosing No cannot remove a prior public entry. See section 6 to request removal. Past commits, copies and public issues can remain visible.
 
-1. **Zero hidden network calls:** OpenTeamHQ consists of plain Markdown files, readable templates, and auditable scripts. No skill, rule, installer step, or build script transmits usage data automatically.
-2. **Zero hosted setup website:** Teams install OpenTeamHQ directly from GitHub by pasting one prompt into their own AI tool (`INSTALL.md`) or cloning the repository. Team number lookup reads `community/teams-index.json` locally first, with an optional read-only lookup to the public keyless Statbotics API v3 if a team is missing.
-3. **Zero cookies or third-party trackers:** Neither this repository nor the two optional offline local HTML add-ons (`addons/equipment-catalog/` and `addons/sponsor-a-part/`) loads external CDNs, Google Analytics, Microsoft Clarity, Scarf pixels, or cookies.
-4. **No registration wall:** You never have to share your team number, email, or account to clone, install, or use OpenTeamHQ.
-5. **No pre-checked opt-in toggles:** Every community sharing action (`ADOPTERS.md`, `community/IMPACT_WALL.md`, and workshop confirmation) is strictly opt-in and requires explicit human action.
+## 2. Other information
 
----
+The desktop app stores your drafts and team files locally. Keep shared folders private. There are no analytics trackers. AI review is separate from registration and shows the prompt before sending. Provider tools, browser clipboard history and cloud sync have their own privacy controls. Only send information your team has permission to share.
 
-## 2. Team-Entity-Only Data Policy (Zero Personal Data)
-
-Because OpenTeamHQ is maintained by a high-school *FIRST* team in Türkiye and used by youth robotics teams globally, the project stays strictly inside non-personal organizational (team-level) data across four legal and policy frameworks:
-
-- **Türkiye KVKK (Law No. 6698 on the Protection of Personal Data):** Article 3 and Article 7 exempt truly non-personal organizational records; zero minor PII is collected.
-- **EU GDPR:** Recital 26 and Article 8 (zero personal identifiers, zero pseudonymized personal IDs, zero tracking cookies).
-- **US COPPA:** Children's Online Privacy Protection Act and *FIRST*'s spirit-of-COPPA standard (zero personal info and zero persistent device or cookie identifiers from minors).
-- **US FERPA:** Zero student education records, rosters, or grades collected.
-- ***FIRST* Youth Protection Program (YPP):** Public, transparent support channels and two-deep adult leadership for all live community workshops.
+The detailed team profile, workshop confirmation and Impact Wall forms are separate, voluntary actions. A public GitHub issue can show the account that opened it and any information in it. Do not include any student's name, email, phone, address or private correspondence. The team-number registration does not open an issue on your behalf.
 
 ### Optional Community Submissions (Organizational Data Only)
 If your team voluntarily registers on `ADOPTERS.md`, shares a season win on `community/IMPACT_WALL.md`, or confirms workshop assistance:
 - **Collected (team-level only):** FRC team number, public team nickname and country/region (from public *FIRST*, TBA, or Statbotics data), active season, selected packs and AI tools, approximate user count bucket (`1-5`, `6-15`, `16-30`, `30+`), voluntary aggregate totals (Cash, Grants, and In-Kind Fair Market Value with currency and FX date), in-kind category tags, and a short team quote.
-- **Never collected:** Student names, ages, grades, personal email addresses (`@gmail.com`, `@icloud.com`, personal school emails), phone numbers, home addresses, private sponsor contact names, sponsor company names (unless publicly volunteered), invoices, IP addresses, or cookies.
+- **Leave out** all personal identifiers, private sponsor details, financial documents and credentials.
 
 ---
 
@@ -69,9 +58,9 @@ When your team runs OpenTeamHQ locally (such as `knowledge/sponsors/pipeline.csv
 
 ## 6. Opt Out or Remove Your Team Anytime
 
-`ADOPTERS.md`, `community/IMPACT_WALL.md`, `community/adopters.json`, and `community/impact-wins.json` are public team-level Git records. Any team that previously opted in can opt out and remove some or all of its records anytime:
+`ADOPTERS.md`, `community/IMPACT_WALL.md`, `community/adopters.json`, and `community/impact-wins.json` are public team-level Git records. To request removal from the current listing, choose the Adopters option and leave the season filter at “all” for a number-only entry. A public issue shows your GitHub identity. An authorized mentor may use an organizational account.
 
-1. **Automated GitHub removal (Adopters and Impact Wall):** Open **[Opt Out / Remove Team Data](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=remove-team-data.yml)**. Our GitHub Action removes matching entries from `ADOPTERS.md`, `community/IMPACT_WALL.md`, and `community/impact-wins.json`, recalculates `community/stats.json`, and closes the issue with confirmation.
+1. **Automated GitHub removal (Adopters and Impact Wall):** Open **[Opt Out / Remove Team Data](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=remove-team-data.yml)**. Our GitHub Action removes matching entries from `ADOPTERS.md`, `community/adopters.json`, `community/IMPACT_WALL.md`, and `community/impact-wins.json`, recalculates `community/stats.json`, and closes the issue with confirmation.
 2. **Confidential Mode-B judge binder deletion:** If your team confirmed a confidential Mode-B record via your official organizational mailbox (`info@teamXXXX.org`, `sponsors@teamXXXX.org`, or `mentors@teamXXXX.org`), reply from that same organizational mailbox requesting deletion from IMC 4191's private judge binder.
 3. **Disable local share reminders:** Set `impact_reminders: false` in your local `team-hq.yaml` to turn off local-only win-sharing prompts permanently while keeping all local skills working.
 

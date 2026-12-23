@@ -48,11 +48,7 @@ For optional seasonal refreshes or onboarding a new teammate later, use `FIRST_M
 
 ---
 
-## Optional: Add your team to `ADOPTERS.md` and `community/IMPACT_WALL.md`
-Nothing has been shared with IMC 4191 yet. Everything stays 100% local in your workspace with zero telemetry or tracking.
-
-If your team adopts OpenTeamHQ and wants a README badge on `ADOPTERS.md` (and wants to help IMC 4191 document community reach), a student or mentor can submit this pre-filled GitHub Issue containing team-level metadata only (zero personal data):
-
-- [Register Team 0000 on OpenTeamHQ ADOPTERS.md](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=add-adopter.yml&title=%5BAdopter%5D+FRC+Team+0000+%28Your+Team+Name%29&team_number=0000&team_nickname=Your+Team+Name&country=Country&packs_selected=core%2C+pr-sponsors%2C+impact-outreach%2C+cad-mechanical%2C+inventory-procurement%2C+strategy-scouting%2C+software-controls&harnesses=vscode-copilot%2C+antigravity%2C+web-chat)
+## Team number sharing
+Interactive setup tells you how your team number is listed with Team 4191 on GitHub and offers **No** to keep it private. Check [Adopters](ADOPTERS.md) for the public list, an optional profile and removal instructions. Your team size and tool choices are not part of the number report.
 
 Later, if OpenTeamHQ helps your team secure a sponsor, grant, or in-kind material donation, run `/share-impact-win` to review a privacy-sanitized milestone for `community/IMPACT_WALL.md` and request a signed International *FIRST*® Collaboration Letter (`community/COLLABORATION_LETTER_TEMPLATE.md`).

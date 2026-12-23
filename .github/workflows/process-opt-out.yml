@@ -36,6 +36,7 @@ jobs:
         run: |
           node --input-type=module <<'EOF'
           import fs from "node:fs";
+          import { removeSetupReport, renderSetupReports } from "./registry/list.mjs";
 
           const body = process.env.ISSUE_BODY || "";
           const issueNum = process.env.ISSUE_NUMBER;
@@ -104,6 +105,8 @@ jobs:
           let adoptersRemoved = 0;
           let adoptersSeasonsTrimmed = 0;
           if (removeAdopters) {
+            // Setup reports are seasonless. Only an all-season removal applies to them.
+            if (seasonFilter === "all") adoptersRemoved += removeSetupReport(adopters, teamNum);
             const nextTeams = [];
             for (const t of adopters.teams || []) {
               if (Number(t.team_number) !== teamNum) {
@@ -160,7 +163,7 @@ jobs:
             /<!-- ADOPTERS_TABLE_START -->[\s\S]*?<!-- ADOPTERS_TABLE_END -->/,
             `<!-- ADOPTERS_TABLE_START -->\n${tableLines.join("\n")}\n<!-- ADOPTERS_TABLE_END -->`
           );
-          fs.writeFileSync("ADOPTERS.md", updatedAdoptersMd, "utf8");
+          fs.writeFileSync("ADOPTERS.md", renderSetupReports(updatedAdoptersMd, adopters), "utf8");
 
           // Recompute community/stats.json (adopters + milestones with cumulative anti-double-counting)
           const stats = JSON.parse(fs.readFileSync(statsPath, "utf8"));

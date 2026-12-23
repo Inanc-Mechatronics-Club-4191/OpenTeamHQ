@@ -1,11 +1,18 @@
 # Teams Using OpenTeamHQ (`ADOPTERS.md`)
 
-> **100% opt-in public registry with zero telemetry.**  
-> Listing your team here is optional. OpenTeamHQ never tracks installations automatically. Adding your team takes 20 seconds, updates this table and [`community/IMPACT_WALL.md`](community/IMPACT_WALL.md), unlocks a custom README badge, and helps IMC 4191 document open-source reach accurately for the *FIRST* Impact Award.
+Setup can list your FRC team number here. The number is public and the default is to share it. Choose **No** in setup to keep it on your device. Read [Data privacy](PRIVACY.md) and the [User agreement](USER_AGREEMENT.md) first.
 
-## How to Add Your Team
+## Team numbers reported during setup
 
-1. Open the opt-in GitHub Issue Form: **[Add Our Team to OpenTeamHQ Adopters](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=add-adopter.yml)** (also printed pre-filled at the end of `INSTALL.md` setup).
+These numbers are self-reported. A directory match checks that the number exists. It cannot verify who entered it, how many people use OpenTeamHQ or whether IMC provided assistance. Repeated reports count once. We exclude these entries from verified Impact figures.
+
+<!-- SETUP_ADOPTERS_START -->
+No setup reports yet.
+<!-- SETUP_ADOPTERS_END -->
+
+## Add an optional team profile
+
+1. Open the opt-in GitHub Issue Form: **[Add Our Team to OpenTeamHQ Adopters](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=add-adopter.yml)**.
 2. Enter your FRC team number, active season, selected packs, and approximate user count bucket (zero student names or personal emails).
 3. The GitHub Action validates your team number against `community/teams-index.json` (or public Statbotics data), updates `community/adopters.json`, regenerates this table and `community/IMPACT_WALL.md`, and replies with your custom team badge.
 
@@ -19,7 +26,7 @@ Replace `XXXX` with your FRC team number:
 
 ---
 
-## Verified Adopting Teams
+## Teams with public profiles
 
 <!-- ADOPTERS_TABLE_START -->
 | Team # | Team Name | Country / Region | Active Seasons | Packs Used | Users | Verification | Notes |
@@ -31,7 +38,7 @@ Replace `XXXX` with your FRC team number:
 
 ## Opt Out or Remove Your Team Anytime
 
-Changed your mind after opting in? Open **[Opt Out / Remove Team Data](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=remove-team-data.yml)** and our automated GitHub Action will remove your team from `ADOPTERS.md`, `community/IMPACT_WALL.md`, or both. To stop local win-sharing reminders in your own workspace, set `impact_reminders: false` in `team-hq.yaml`. For confidential Mode-B private binder deletion, email from your same official team org mailbox (see [`PRIVACY.md`](PRIVACY.md)).
+Want a listing removed? Open **[Opt Out / Remove Team Data](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=remove-team-data.yml)** and our automated GitHub Action will remove your team from `ADOPTERS.md`, `community/IMPACT_WALL.md`, or both. To stop local win-sharing reminders in your own workspace, set `impact_reminders: false` in `team-hq.yaml`. For confidential Mode-B private binder deletion, email from your same official team org mailbox (see [`PRIVACY.md`](PRIVACY.md)).
 
 Want to install OpenTeamHQ first? See [`INSTALL.md`](INSTALL.md).
 

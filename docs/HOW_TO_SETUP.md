@@ -1,5 +1,7 @@
 # How to Set Up OpenTeamHQ
 
+Review [Data privacy](../PRIVACY.md) and the [User agreement](../USER_AGREEMENT.md) first. Setup shares only your team number with Team 4191 for the public GitHub Adopters list by default. Choose **No** to skip sharing.
+
 OpenTeamHQ uses a single one-prompt AI install flow ([INSTALL.md](../INSTALL.md)). There is no setup website to visit and no need to tell the installer which AI tool or operating system you run. Your AI reads `INSTALL.md`, detects its own environment, walks through your team info, packs, each tool category one by one, and optional community sharing, and configures your private workspace locally.
 
 ## Step 1: Choose your setup path
@@ -77,4 +79,4 @@ Need step-by-step API key or App Password export commands? See [adapters/API_KEY
 
 1. Confirm any `[PENDING MENTOR REVIEW]` items from [docs/MENTOR_CHECKLIST.md](MENTOR_CHECKLIST.md) (already started automatically during `INSTALL.md`).
 2. Print or share the one-page [Subteam Role Quickstart Cards](cards/) and run everyday prompts immediately. (If you used manual Option B without `INSTALL.md`, or want to refresh for a new season later, run the optional prompt in [FIRST_MISSION.md](../FIRST_MISSION.md).)
-3. Optionally add your team to [ADOPTERS.md](../ADOPTERS.md) via the 20-second GitHub Issue form; nothing is shared automatically, and opted-in teams can remove their records anytime via [`remove-team-data.yml`](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=remove-team-data.yml).
+3. Check [Adopters](../ADOPTERS.md) for setup reports and optional team profiles. The setup choice shares just the number with Team 4191 by default. Choose **No** before you finish to keep it private.

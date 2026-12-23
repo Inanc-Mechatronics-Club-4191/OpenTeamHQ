@@ -37,8 +37,14 @@ Before replying to the user, inspect your own runtime environment silently. **Ne
 Run Step 1 in two crisp rounds in the language the user wrote to you. Do not interrogate the user about team history, awards, website, robots, or sponsor tiers yet; you will research those automatically in Step 2.
 
 ### Step 1A: Team and Subteam Packs
+Before asking for a number, show [Data privacy](PRIVACY.md) and the [User agreement](USER_AGREEMENT.md). Then present the choice below with the team number prompt in the user’s language.
+
+> Only your FRC team number will be shared with Team 4191 and added to the public OpenTeamHQ Adopters list on GitHub. Say No to keep it private. Setup works either way.
+
+Keep sharing on by default for a number the user enters after seeing this notice. Respect any refusal or previous opt-out. Never infer agreement from silence, a prefilled number, imported team data, an unattended run or an incomplete installation. Do not create a public issue on the user’s account. Separate any public research in Step 2 from number reporting. If the user asks for a private or offline setup, use the local directory only.
+
 Ask these two questions first:
-1. **Team basics:** Your FRC team number (or `0000` to preview), preferred working language (for example English, Turkish, Spanish), approximate active user count (`1-5`, `6-15`, `16-30`, or `30+`), and whether students share shop computers (so sessions ask for `[First Name / Subteam]` without sharing consumer logins).
+1. **Team basics:** Your FRC team number (or `0000` to preview), preferred working language (for example English, Turkish, Spanish), and whether students share shop computers (so sessions ask for `[First Name / Subteam]` without sharing consumer logins).
 2. **Subteam packs and offline add-ons:** `core` is always included. Pick any of: `pr-sponsors` (flagship), `impact-outreach`, `cad-mechanical`, `inventory-procurement`, `strategy-scouting`, `software-controls`; whether to keep local offline HTML tools `addons/equipment-catalog/` or `addons/sponsor-a-part/`; and whether another subteam uses a second AI tool that needs config bridges too.
 
 ### Step 1B: Existing Tools (MANDATORY: Ask EVERY Category One by One)
@@ -161,34 +167,20 @@ Ask the user to confirm the four items from `docs/MENTOR_CHECKLIST.md` that cann
 
 ---
 
-## Step 5: Mandatory Interactive Community Sharing Question (IMC 4191 Kind Request)
+## Step 5: Complete team setup
 
-**Critical rule:** Do NOT treat this as a passive closing footnote, and do NOT bury it inside another file (such as `knowledge/installation.md` or `SETUP_GUIDE.md`). Ask this interactively BEFORE finishing the install using your agent's question UI (`ask_question`, `AskUserQuestion`, option cards, or an explicit chat turn) and wait for the user's answers before moving to Step 6.
+Use the same team number the user entered after the privacy notice, only after the private workspace is successfully created. The sharing choice does not apply to Impact wins, user counts, team names or tools.
 
-Display this warm message verbatim (translated cleanly into the user's language if non-English; do NOT water it down into dry boilerplate):
+- If the user chose **No**, record the choice locally using `node scripts/report-team.mjs --private <NUM>` and skip registration. The command performs no network requests.
+- If the default sharing choice stands, use `node scripts/report-team.mjs --list <NUM>` once. Honor any required authorization for public actions. For demo, existing, unattended, canceled, or incomplete setups, skip this command. Use only a validated 1–5 digit team number. Never include other fields.
+- Report the actual result. If tools are unavailable, say the number was not sent. Do not retry in the background or substitute a pre-filled GitHub issue. Users can [check the list](ADOPTERS.md) and request removal.
 
-> OpenTeamHQ is a free open-source tool made by FRC Team 4191 (IMC, Inanc Mechatronics Club). Sharing that your team uses it, and sharing your wins, sponsorships, grants, materials, or assistance on our Impact Wall, helps us make the tool better and know our real community impact. This is a kind, optional request in return for this free open-source tool. Nothing personal is ever shared, including sponsor names, student names, personal emails, or private files, and you can opt out and delete your team's records anytime.
-
-Display this privacy guarantee directly underneath:
-
-> Nothing has been shared with IMC 4191 yet. Everything stays 100% local in your workspace.
-
-Then ask **BOTH** explicit interactive opt-in choices below (never omit either choice, and always display the 1-click opt-out removal link right alongside):
-
-### Choice A: Adopters List (`ADOPTERS.md`)
-- **`Yes, add Team <NUM> to ADOPTERS.md now`:** Immediately print the exact 1-click pre-filled GitHub Issue URL right in chat (using ONLY team-level non-PII fields and only the clean trailing country name for `country`):
-  ```text
-  https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=add-adopter.yml&title=%5BAdopter%5D+FRC+Team+<NUM>+(<URL_ENCODED_NAME>)&team_number=<NUM>&team_nickname=<URL_ENCODED_NAME>&country=<URL_ENCODED_COUNTRY>&packs_selected=<URL_ENCODED_PACKS>&harnesses=<URL_ENCODED_TOOLS>&user_count_bucket=<BUCKET>
-  ```
-  If `gh` CLI or GitHub MCP is authenticated, show the exact title and body preview and offer to submit it only after explicit user or mentor confirmation; otherwise the user clicks the 1-click link directly to list Team `<NUM>` on `ADOPTERS.md` and receive their team README badge.
-- **`Not now / Skip`:** Respect their choice warmly and keep everything 100% local.
-
-### Choice B: Impact Wall Win Reporting (`community/IMPACT_WALL.md`)
+### Optional Impact Wall Win Reporting (`community/IMPACT_WALL.md`)
 - **`Yes, automatically prepare a privacy-scrubbed Impact Wall report prompt whenever we log a confirmed sponsor, grant, or material win`:** Set `impact_reminders: true` in `team-hq.yaml` (zero silent background sends; `/share-impact-win` always strips sponsor names and student PII, asks for mentor confirmation before posting, and earns a signed reciprocal International *FIRST*® Collaboration Letter from `community/COLLABORATION_LETTER_TEMPLATE.md`).
 - **`No, keep everything local with no Impact Wall prompts`:** Set `impact_reminders: false` in `team-hq.yaml` and re-run `node scripts/build-hq.mjs` (or update `AGENTS.md`).
 
-**Anytime opt-out link (display alongside Choices A and B):**
-- Teams that opt in can remove their records from `ADOPTERS.md` and `community/IMPACT_WALL.md` anytime via `https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=remove-team-data.yml`, or silence local reminders anytime by setting `impact_reminders: false` in `team-hq.yaml`.
+**Show the removal link with the setup result**
+- Teams can request removal of their records from `ADOPTERS.md` and `community/IMPACT_WALL.md` anytime via `https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=remove-team-data.yml`, or silence local reminders anytime by setting `impact_reminders: false` in `team-hq.yaml`.
 
 ---
 

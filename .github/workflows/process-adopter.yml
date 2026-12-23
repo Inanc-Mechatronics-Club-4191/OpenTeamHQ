@@ -36,6 +36,7 @@ jobs:
         run: |
           node --input-type=module <<'EOF'
           import fs from "node:fs";
+          import { removeSetupReport, renderSetupReports } from "./registry/list.mjs";
 
           const body = process.env.ISSUE_BODY || "";
           const issueNum = process.env.ISSUE_NUMBER;
@@ -106,6 +107,7 @@ jobs:
             ...parseList(form["Subteam Packs Selected"]).filter(p => allowedPacks.has(p))
           ]));
           const toolsRaw =
+            form["AI Tool(s) Used (Optional)"] ||
             form["AI Tool(s) Used (Optional, auto-filled by installer)"] ||
             form["AI Harness(es) Used (Optional)"] ||
             "";
@@ -213,6 +215,7 @@ jobs:
             });
           }
 
+          removeSetupReport(adopters, teamNum);
           adopters.teams.sort((a, b) => Number(a.team_number) - Number(b.team_number));
           adopters.updated_at = today;
           fs.writeFileSync(adoptersPath, JSON.stringify(adopters, null, 2) + "\n", "utf8");
@@ -236,7 +239,7 @@ jobs:
             /<!-- ADOPTERS_TABLE_START -->[\s\S]*?<!-- ADOPTERS_TABLE_END -->/,
             `<!-- ADOPTERS_TABLE_START -->\n${tableLines.join("\n")}\n<!-- ADOPTERS_TABLE_END -->`
           );
-          fs.writeFileSync("ADOPTERS.md", updatedMd, "utf8");
+          fs.writeFileSync("ADOPTERS.md", renderSetupReports(updatedMd, adopters), "utf8");
 
           // Recalculate community/stats.json
           const stats = JSON.parse(fs.readFileSync("community/stats.json", "utf8"));

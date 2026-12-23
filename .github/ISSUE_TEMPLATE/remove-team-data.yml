@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         ### Opt Out or Remove Your Team Data Anytime
-        OpenTeamHQ never collects telemetry. If your team previously opted into `ADOPTERS.md` or `community/IMPACT_WALL.md` and wants to remove some or all records, submit this form and our automated GitHub Action will delete the matching entries and regenerate the registry.
+        Use the Adopters option with the season filter set to `all` to remove a number reported during setup. You can also remove detailed profiles and Impact Wall records. Past Git commits and issue history may still show the number.
 
         - **Zero student PII:** Do not include student names, personal emails, or phone numbers anywhere in this form.
         - **Confidential Mode-B records:** If your team previously confirmed a confidential Mode-B record via your official organizational mailbox (`info@teamXXXX.org`, `sponsors@teamXXXX.org`, or `mentors@teamXXXX.org`), reply from that same organizational mailbox to request deletion from IMC 4191's private judge binder as well.

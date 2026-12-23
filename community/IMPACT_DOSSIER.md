@@ -43,13 +43,13 @@
 
 | Doc ID | Season | Team / Scope | Official *FIRST* Definition | Quantitative Summary & Attribution | Proof Reference |
 | :---: | :---: | :--- | :--- | :--- | :--- |
-| `ID-001` | 2026-2027 | OpenTeamHQ Open-Source Repository (1 total / 0 external teams) | **Provided Published Resources** | MIT-licensed, zero-telemetry AI Team HQ & PR/Ops starter kit published on GitHub & Chief Delphi; 0 external teams (0 TBA-verified) across 0 countries registered in ADOPTERS.md. | `ADOPTERS.md, community/adopters.json, PRIVACY.md` |
+| `ID-001` | 2026-2027 | OpenTeamHQ Open-Source Repository (1 total / 0 external teams) | **Provided Published Resources** | MIT-licensed, local-first AI Team HQ & PR/Ops starter kit published on GitHub & Chief Delphi; 0 external teams (0 TBA-verified) across 0 countries registered in ADOPTERS.md. | `ADOPTERS.md, community/adopters.json, PRIVACY.md` |
 
 ---
 
 ## 3. Ready-to-Edit 500-Character Executive Summary Draft
 
-> IMC 4191 open-sourced OpenTeamHQ, a zero-telemetry, MIT-licensed workspace helping FRC teams manage sponsorships, grants, outreach, and club memory. Across 1 season(s), 0 external teams in 0 countries registered adoption, and we directly assisted 0 teams via YPP-supervised workshops. 0 verified teams reported our workflows assisted their students in securing $0 cash, $0 grants, and $0 FMV in-kind materials (Docs ID-001 to ID-001).
+> IMC 4191 open-sourced OpenTeamHQ, a local-first, MIT-licensed workspace helping FRC teams manage sponsorships, grants, outreach, and club memory. Across 1 season(s), 0 external teams in 0 countries registered adoption, and we directly assisted 0 teams via YPP-supervised workshops. 0 verified teams reported our workflows assisted their students in securing $0 cash, $0 grants, and $0 FMV in-kind materials (Docs ID-001 to ID-001).
 
 *(Character count: **434 / 500**, fits inside the 500-character FIRST Dashboard limit. Remember to include mandatory *FIRST* AI attribution if AI assisted in drafting or organizing submission text.)*
 

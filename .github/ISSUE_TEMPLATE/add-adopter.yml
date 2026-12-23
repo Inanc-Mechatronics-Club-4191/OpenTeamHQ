@@ -1,12 +1,12 @@
 name: "Add Our Team to OpenTeamHQ Adopters"
-description: "100% opt-in. Register your FRC team on ADOPTERS.md and community/IMPACT_WALL.md and claim your README shield badge."
+description: "Optional team profile. Register your FRC team on ADOPTERS.md and community/IMPACT_WALL.md and claim your README shield badge."
 title: "[Adopter] FRC Team "
 labels: ["adopter-registration"]
 body:
   - type: markdown
     attributes:
       value: |
-        ### 100% Opt-In, Team-Entity Data Only (Zero Student PII)
+        ### Optional profile beyond the number-only setup report
         Thank you for helping IMC 4191 measure OpenTeamHQ adoption accurately.
         - Do not include student names, personal emails, or phone numbers.
         - Submitting this issue publishes the team-level fields below on `ADOPTERS.md` and `community/IMPACT_WALL.md`.
@@ -60,7 +60,7 @@ body:
   - type: input
     id: harnesses
     attributes:
-      label: "AI Tool(s) Used (Optional, auto-filled by installer)"
+      label: "AI Tool(s) Used (Optional)"
       description: "Comma-separated (for example: vscode-copilot, antigravity, codex, cursor, web-chat, opencode)"
       placeholder: "vscode-copilot, antigravity"
     validations:

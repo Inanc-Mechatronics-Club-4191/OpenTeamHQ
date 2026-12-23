@@ -18,11 +18,13 @@ import {
   ALL_PACKS,
   DEFAULT_CONFIG,
   HARNESS_METADATA,
-  buildAdopterIssueUrl,
   parseTeamHqYaml,
   stringifyTeamHqYaml,
 } from "./compiler.mjs";
 import { buildHq } from "./build-hq.mjs";
+
+import { disclosure, validNumber } from "../registry/client.mjs";
+import { createChoices, profileRoot, receipts } from "../registry/choices.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -78,8 +80,9 @@ function loadExistingOrDefault() {
 async function main() {
   const nonInteractive = process.argv.includes("--defaults") || process.argv.includes("--non-interactive");
   const cfg = loadExistingOrDefault();
-  let userCountBucket = "";
-  let wantsAdopterNow = false;
+  let reporter;
+  let share = false;
+  let chosenNumber = "";
 
   console.log("==================================================================");
   console.log("  OpenTeamHQ, by IMC 4191: Optional Fallback CLI Setup (MIT)");
@@ -95,8 +98,24 @@ async function main() {
 
     const rl = readline.createInterface({ input, output });
     try {
+      console.log("First, read Data privacy (PRIVACY.md) and the User agreement (USER_AGREEMENT.md).");
+      console.log("https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/blob/main/PRIVACY.md");
+      console.log("https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/blob/main/USER_AGREEMENT.md");
       console.log("1) Team Identity and Language");
       cfg.team.number = await ask(rl, "   FRC Team Number (or 0000 to preview)", cfg.team.number);
+      if (input.isTTY && !process.env.CI && validNumber(cfg.team.number)) {
+        chosenNumber = cfg.team.number;
+        reporter = createChoices(profileRoot());
+        const settings = reporter.read();
+        const prior = settings.records[chosenNumber];
+        if (settings.error || prior === "listed" || prior === "removed") {
+          console.log(settings.error ? receipts.localError : receipts[prior]);
+          reporter = null;
+        } else {
+          console.log(disclosure);
+          share = await askYesNo(rl, "   List Team " + chosenNumber + " after setup?", !prior && !settings.privateDefault);
+        }
+      }
       cfg.team.name = await ask(rl, "   Team Name", cfg.team.name);
       cfg.team.location = await ask(rl, "   Location (City, Country)", cfg.team.location);
       cfg.team.team_language = await ask(
@@ -104,11 +123,7 @@ async function main() {
         "   Primary language for drafts and notes (en, tr, es, fr, he, zh, pt, de...)",
         cfg.team.team_language
       );
-      userCountBucket = await ask(
-        rl,
-        "   Approximate active users (1-5 | 6-15 | 16-30 | 30+)",
-        "6-15"
-      );
+
       cfg.team.shared_workstation_attribution = await askYesNo(
         rl,
         "   Enable shared-workstation attribution prompt? (asks '[First Name / Subteam]'; never share consumer logins)",
@@ -242,33 +257,10 @@ async function main() {
         cfg.adapters.frc_data.provider
       );
 
-      console.log("\n5) Optional Community Sharing (Kind Request from IMC 4191)");
-      console.log(
-        "   OpenTeamHQ is a free open-source tool made by FRC Team 4191 (IMC, Inanc Mechatronics Club)."
-      );
-      console.log(
-        "   Sharing that your team uses it, and sharing your wins, sponsorships, grants, materials, or"
-      );
-      console.log(
-        "   assistance on our Impact Wall, helps us make the tool better and know our real community impact."
-      );
-      console.log(
-        "   This is a kind, optional request in return for this free open-source tool. Nothing personal is"
-      );
-      console.log(
-        "   ever shared, including sponsor names, student names, personal emails, or private files, and"
-      );
-      console.log("   you can opt out and delete your team's records anytime.");
-      console.log("   Nothing has been shared with IMC 4191 yet. Everything stays 100% local in your workspace.\n");
-
-      wantsAdopterNow = await askYesNo(
-        rl,
-        `   A) Add Team ${cfg.team.number} to ADOPTERS.md now? (prints a 1-click pre-filled GitHub Issue link)`,
-        false
-      );
+      console.log("\n5) Local Impact reminders (separate from the Adopters list)");
       cfg.impact_reminders = await askYesNo(
         rl,
-        "   B) Prepare a privacy-scrubbed Impact Wall report prompt whenever we log a confirmed sponsor, grant, or material win?",
+        "   Prepare a privacy-scrubbed Impact Wall report prompt whenever we log a confirmed sponsor, grant, or material win?",
         cfg.impact_reminders
       );
     } finally {
@@ -280,18 +272,12 @@ async function main() {
   fs.writeFileSync(path.join(ROOT_DIR, "team-hq.yaml"), yamlOut, "utf8");
   const result = buildHq({ rootDir: ROOT_DIR, quiet: false });
 
-  const adopterUrl = buildAdopterIssueUrl(result.config, { userCountBucket });
   console.log("\n==================================================================");
   console.log("  Setup complete. Next step: open docs/MENTOR_CHECKLIST.md and SETUP_GUIDE.md");
   console.log("==================================================================");
-  console.log("  Nothing has been shared with IMC 4191 yet. Everything stays 100% local in your workspace.");
-  console.log("");
-  if (wantsAdopterNow || nonInteractive) {
-    console.log("  Add your team to ADOPTERS.md and claim a README badge (1-click pre-filled issue):");
-    console.log(`  ${adopterUrl}`);
-  } else {
-    console.log("  Skipped ADOPTERS.md for now. You can add your team anytime via:");
-    console.log(`  ${adopterUrl}`);
+  if (reporter && chosenNumber === String(result.config.team.number)) {
+    const status = await reporter.decide(chosenNumber, share, true);
+    console.log("  " + receipts[status]);
   }
   console.log(
     `  Impact Wall win prompts: ${result.config.impact_reminders ? "ENABLED (local-only, mentor-reviewed via /share-impact-win)" : "DISABLED (impact_reminders: false)"}`

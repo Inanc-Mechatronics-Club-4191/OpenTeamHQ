@@ -1,0 +1,8 @@
+*
+!Dockerfile
+!client.mjs
+!list.mjs
+!publish.mjs
+!server.mjs
+!listener.mjs
+!github_known_hosts

@@ -29,6 +29,6 @@ Refresh or initialize our OpenTeamHQ Team Brain for FRC Team [XXXX] (or read our
 
 If Node.js is installed locally, run `npm run verify` to confirm zero symlinks, valid skill files, and zero leaked secrets or student PII.
 
-**Nothing has been shared with IMC 4191 yet.** Everything stays 100% local in your workspace unless you and your mentor choose to add your team via the 20-second [Add Our Team GitHub Issue Form](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=add-adopter.yml) (removable anytime via [`remove-team-data.yml`](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=remove-team-data.yml)).
+Setup shares only your team number with IMC 4191 for public listing unless you choose **No**. Check [Adopters](ADOPTERS.md) for listing and removal options. Sponsor and Impact reporting are separate.
 
 For free seasonal live setup clinics, see [docs/WORKSHOPS.md](docs/WORKSHOPS.md).

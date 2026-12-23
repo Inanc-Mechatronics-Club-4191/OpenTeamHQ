@@ -34,11 +34,11 @@ Your AI reads `INSTALL.md`, detects its client and OS, walks through your team, 
 - **Strategy (`strategy-scouting`):** offline TBA/Statbotics briefs, match cards, ScoutingPASS/CSV picklists.
 - **Software (`software-controls`):** Team 360 Ask-First onboarding, CAN/PDH maps, `.wpilog` triage composing `frc-mcp`, `agentic-csa`, `wpilog-mcp`, TBA/Statbotics, `chief-delphi-mcp`.
 
-### Guardrails, zero telemetry, and opt-out anytime
+### Privacy and team choice
 
 Students own every design, line of code, and Impact essay. `INSTALL.md` runs an interactive Mentor Pre-Flight Checklist (logging pending checks to `open-loops.md` if a student installs alone), R303 and E301/R707 are built in, and students default to free 13+-legal tools (GitHub Copilot Student) with 18+ tags on Claude and Google AI Studio.
 
-Nothing leaves your repo automatically. Optionally join `ADOPTERS.md`, share a scrubbed win for a reciprocal International *FIRST* Collaboration Letter, or join our free 45-minute YPP workshops (`docs/WORKSHOPS.md`). Opt-in teams can delete records anytime in one click (`remove-team-data.yml`).
+During setup, only your team number goes to Team 4191 and the public GitHub Adopters list unless you choose No. You can also share a scrubbed win for a reciprocal International *FIRST* Collaboration Letter, or join our free 45-minute YPP workshops (`docs/WORKSHOPS.md`). Teams can request removal from the current list anytime (`remove-team-data.yml`).
 
 Repo: `https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ`
 

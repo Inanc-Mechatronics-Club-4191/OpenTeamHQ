@@ -40,7 +40,7 @@ When a student reports a new confirmed sponsorship, grant, or material donation:
 4. **Gentle Transparent Local Reminder (Zero Network Calls):**
    - Check `team-hq.yaml` (`impact_reminders`, defaults to `true`; skip if `false`).
    - If the newly logged row has `attribution` equal to `direct_assist` or `workflow_assisted`, print this short local note:
-     > *Congrats to your students on the confirmed win. Nothing has been shared with IMC 4191 yet. Everything stays 100% local unless you and your mentor choose to share. Whenever you and your mentor are ready, run `share-impact-win` to build a privacy-scrubbed aggregate summary (all sponsor names and PII stripped) for `community/IMPACT_WALL.md` via GitHub Issue and request a reciprocal International FIRST Collaboration Letter. Set `impact_reminders: false` in `team-hq.yaml` to turn off these local reminders.*
+     > *Congrats to your students on the confirmed win. Win details stay in your ledger unless you and your mentor choose to share them. Whenever you and your mentor are ready, run `share-impact-win` to build a privacy-scrubbed aggregate summary (all sponsor names and PII stripped) for `community/IMPACT_WALL.md` via GitHub Issue and request a reciprocal International FIRST Collaboration Letter. Set `impact_reminders: false` in `team-hq.yaml` to turn off these local reminders.*
 
 ### 2. Generate Your Team's Own Business Plan Financial Summary (`/sponsor-summary`)
 Read `knowledge/sponsors/impact-ledger.csv` across **all** attribution tiers (`direct_assist` + `workflow_assisted` + `unassisted`) for the requested season(s) and output:

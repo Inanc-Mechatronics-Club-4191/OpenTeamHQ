@@ -125,7 +125,7 @@ export function generateImpactDossier(options = {}) {
     season: seasonsPresent.length ? seasonsPresent.join(", ") : "2026-2027",
     scope: `OpenTeamHQ Open-Source Repository (${allTeams.length} total / ${externalTeams.length} external teams)`,
     definition: "Provided Published Resources",
-    summary: `MIT-licensed, zero-telemetry AI Team HQ & PR/Ops starter kit published on GitHub & Chief Delphi; ${externalTeams.length} external teams (${tbaVerifiedExternal.length} TBA-verified) across ${externalCountries.length} countries registered in ADOPTERS.md.`,
+    summary: `MIT-licensed, local-first AI Team HQ & PR/Ops starter kit published on GitHub & Chief Delphi; ${externalTeams.length} external teams (${tbaVerifiedExternal.length} TBA-verified) across ${externalCountries.length} countries registered in ADOPTERS.md.`,
     proof: "ADOPTERS.md, community/adopters.json, PRIVACY.md"
   });
 
@@ -164,7 +164,7 @@ export function generateImpactDossier(options = {}) {
   }
 
   const lastDocId = docRows[docRows.length - 1]?.id || "ID-001";
-  const execSummary = `IMC 4191 open-sourced OpenTeamHQ, a zero-telemetry, MIT-licensed workspace helping FRC teams manage sponsorships, grants, outreach, and club memory. Across ${Math.max(1, seasonsPresent.length)} season(s), ${externalTeams.length} external teams in ${externalCountries.length} countries registered adoption, and we directly assisted ${assistedTeamSet.size} teams via YPP-supervised workshops. ${vWinTeams} verified teams reported our workflows assisted their students in securing ${fmtUsd(vCash)} cash, ${fmtUsd(vGrants)} grants, and ${fmtUsd(vInKind)} FMV in-kind materials (Docs ID-001 to ${lastDocId}).`;
+  const execSummary = `IMC 4191 open-sourced OpenTeamHQ, a local-first, MIT-licensed workspace helping FRC teams manage sponsorships, grants, outreach, and club memory. Across ${Math.max(1, seasonsPresent.length)} season(s), ${externalTeams.length} external teams in ${externalCountries.length} countries registered adoption, and we directly assisted ${assistedTeamSet.size} teams via YPP-supervised workshops. ${vWinTeams} verified teams reported our workflows assisted their students in securing ${fmtUsd(vCash)} cash, ${fmtUsd(vGrants)} grants, and ${fmtUsd(vInKind)} FMV in-kind materials (Docs ID-001 to ${lastDocId}).`;
 
   const today = new Date().toISOString().slice(0, 10);
   const md = [

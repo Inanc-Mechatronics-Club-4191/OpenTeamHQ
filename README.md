@@ -3,10 +3,12 @@
 An open-source AI workspace for *FIRST*® Robotics Competition teams, built around PR, sponsorships, outreach, *FIRST* Impact documentation, and multi-season team memory across every subteam.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero%20%28100%25%20Local%29-2ea44f)](PRIVACY.md)
+[![Team number sharing](https://img.shields.io/badge/Team_number-Opt--out-722F37)](PRIVACY.md)
 [![One-Prompt Install](https://img.shields.io/badge/Install-1--Prompt%20AI%20Setup-3B82F6)](INSTALL.md)
 [![Adopters Registry](https://img.shields.io/badge/Community-Adopters%20%26%20Impact%20Wall-1f6feb)](ADOPTERS.md)
 [![Live Workshops](https://img.shields.io/badge/Virtual%20Workshops-45--Min%20Onboarding-8B5CF6)](docs/WORKSHOPS.md)
+
+Read [Data privacy](PRIVACY.md) and the [User agreement](USER_AGREEMENT.md) before setup. Only your team number is shared with IMC 4191 for public listing on GitHub by default. Choose **No** to keep it private.
 
 ## Install with one prompt
 
@@ -67,13 +69,13 @@ Email defaults to `draft-only` and stops for explicit approval before sending, s
 
 Communication templates follow *FIRST* Youth Protection Program (YPP) two-deep transparency rules (public group channels or CCing a second adult mentor, never isolated 1-on-1 adult-to-minor messages). Data rules enforce strict sponsor stages (`sent` is not `form_receipt`, `pledged`, or `delivered`), `blank ≠ zero` inventory counts, `CAD`/`sim`/`bench`/`on-robot` verification labels, mandatory *FIRST* AI attribution inside Impact drafting, **FRC Rule R303** pre-Kickoff public code/CAD checks, and **FRC Rules E301/R707** venue wireless bans. Writing skills incorporate [`petergyang/no-ai-slop`](https://github.com/petergyang/no-ai-slop) (MIT) to keep student drafts readable and natural.
 
-## Zero telemetry and opt-in community impact
+## Team number sharing and community impact
 
-OpenTeamHQ has zero telemetry, zero cookies, and zero phone-home code. Everything stays in your private repo unless you and your mentor choose to share it. Teams that opt into [ADOPTERS.md](ADOPTERS.md) or [community/IMPACT_WALL.md](community/IMPACT_WALL.md) can opt out and remove their team's records anytime via the [Remove Team Data GitHub Issue Form](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=remove-team-data.yml) (and disable local reminders anytime by setting `impact_reminders: false` in `team-hq.yaml`). Read the full KVKK, GDPR, COPPA, and YPP policy in [PRIVACY.md](PRIVACY.md).
+Setup reports a team number once. It does not include your GitHub identity, user count, team name, AI tools or workspace. See [the list](ADOPTERS.md). To remove a previous entry, use the [removal form](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=remove-team-data.yml) with the season filter set to “all”. A public issue can show your account. Past Git commits may still contain the number. Impact reminders are independent and stay local.
 
 If OpenTeamHQ helps your team get organized or secure funding, you can optionally give back in three ways:
 
-1. **Join the Adopters Registry (20 seconds, zero student PII):** Submit the [Add Our Team GitHub Issue Form](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=add-adopter.yml) to list your team number on [ADOPTERS.md](ADOPTERS.md) and [community/IMPACT_WALL.md](community/IMPACT_WALL.md), and claim a custom team README badge.
+1. **Optional public team profile** · Submit the [Add Our Team GitHub Issue Form](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=add-adopter.yml) to list your team number on [ADOPTERS.md](ADOPTERS.md) and [community/IMPACT_WALL.md](community/IMPACT_WALL.md), and claim a custom team README badge.
 2. **Share a privacy-scrubbed win for a reciprocal collaboration letter:** Use `sponsor-impact-ledger` locally for your own Business Plan and *FIRST* Impact Executive Summary. If an OpenTeamHQ workflow helps you land cash, a grant, or in-kind materials, run `share-impact-win` (which strips sponsor names and PII before mentor preview) to earn a listing on [community/IMPACT_WALL.md](community/IMPACT_WALL.md) and a printable [Reciprocal International *FIRST* Collaboration Letter](community/COLLABORATION_LETTER_TEMPLATE.md) for your own binder. Local-only reminders appear at most once every 30 days and can be turned off with `impact_reminders: false` in `team-hq.yaml`.
 3. **Attend a free 45-minute live virtual onboarding workshop:** IMC 4191 hosts 2 to 3 seasonal virtual setup clinics with at least two YPP-screened adult mentors present. Participating teams can mutually confirm assistance via [`workshop-confirmation.yml`](https://github.com/Inanc-Mechatronics-Club-4191/OpenTeamHQ/issues/new?template=workshop-confirmation.yml). See [docs/WORKSHOPS.md](docs/WORKSHOPS.md).
 
