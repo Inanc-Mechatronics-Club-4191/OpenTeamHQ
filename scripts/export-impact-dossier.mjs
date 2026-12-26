@@ -73,6 +73,26 @@ function computeUserEstimate(teams) {
   return { min, max };
 }
 
+function trafficObservations(traffic) {
+  const window = traffic.latest_14d;
+  if (!window) return [];
+  const rows = [];
+  for (const [metric, label] of [["clones", "cloners"], ["views", "visitors"]]) {
+    const data = window[metric];
+    if (!data) continue;
+    const dates = data.days_reported
+      ? ` (daily rows from ${data.first_day} through ${data.last_day} UTC)`
+      : "";
+    rows.push(`- GitHub reported **${data.uniques.toLocaleString("en-US")} unique ${label}** in the 14-day snapshot captured on ${window.captured_on}${dates}.`);
+  }
+  const bounds = traffic.recorded_cloner_bounds;
+  if (bounds && bounds.lower < bounds.upper) {
+    const range = [bounds.lower, bounds.upper].map(n => n.toLocaleString("en-US")).join("–");
+    rows.push(`- Across the recorded days, the estimated range is **${range} unique cloners**. The same cloner can appear on multiple days.`);
+  }
+  return rows;
+}
+
 export function generateImpactDossier(options = {}) {
   const adopters = readJsonSafe(path.join(ROOT, "community/adopters.json"), { teams: [] });
   const winsData = readJsonSafe(path.join(ROOT, "community/impact-wins.json"), { milestones: [] });
@@ -183,6 +203,7 @@ export function generateImpactDossier(options = {}) {
     "### Evidence Level 0: Raw Reach / Distribution Interest *(Supporting Context Only, NEVER Headline Team Count)*",
     traffic
       ? [
+          ...trafficObservations(traffic),
           `- **Lifetime Archived Views:** ${Number(traffic.lifetime_views_total || 0).toLocaleString("en-US")} (sum of daily uniques: ${Number(traffic.lifetime_views_daily_uniques_sum || 0).toLocaleString("en-US")})`,
           `- **Lifetime Archived Clones:** ${Number(traffic.lifetime_clones_total || 0).toLocaleString("en-US")} (sum of daily uniques: ${Number(traffic.lifetime_clones_daily_uniques_sum || 0).toLocaleString("en-US")})`,
           `- **GitHub Stars / Forks / Release Downloads:** ${traffic.latest_stars || 0} stars | ${traffic.latest_forks || 0} forks | ${traffic.latest_release_downloads || 0} release downloads`
