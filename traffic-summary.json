@@ -1,14 +1,14 @@
 {
-  "updated_at": "2026-12-25",
+  "updated_at": "2026-12-26",
   "evidence_level": "Evidence Level 0: Raw Reach / Distribution Interest (NOT verified adopting team count)",
   "traffic_pat_active": true,
-  "lifetime_views_total": 100,
-  "lifetime_views_daily_uniques_sum": 71,
-  "lifetime_clones_total": 720,
-  "lifetime_clones_daily_uniques_sum": 247,
+  "lifetime_views_total": 124,
+  "lifetime_views_daily_uniques_sum": 75,
+  "lifetime_clones_total": 775,
+  "lifetime_clones_daily_uniques_sum": 282,
   "latest_stars": 5,
-  "latest_forks": 2,
+  "latest_forks": 1,
   "latest_release_downloads": 0,
-  "days_recorded_views": 28,
-  "days_recorded_clones": 28
+  "days_recorded_views": 30,
+  "days_recorded_clones": 30
 }
