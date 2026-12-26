@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.0",
   "evidence_level": "Evidence Level 0: Raw Reach / Distribution Interest (NOT verified adopting team count)",
+  "schema_version": "1.1",
   "daily_views": {
     "2026-11-25": {
       "count": 0,
@@ -121,6 +121,10 @@
     "2026-12-24": {
       "count": 1,
       "uniques": 1
+    },
+    "2026-12-25": {
+      "count": 12,
+      "uniques": 2
     }
   },
   "daily_clones": {
@@ -243,6 +247,10 @@
     "2026-12-24": {
       "count": 28,
       "uniques": 14
+    },
+    "2026-12-25": {
+      "count": 21,
+      "uniques": 15
     }
   },
   "daily_repo_stats": {
@@ -378,6 +386,26 @@
       "watchers": 1,
       "open_issues": 0,
       "release_downloads_total": 0
+    }
+  },
+  "rolling_14d": {
+    "2026-12-26": {
+      "views": {
+        "count": 65,
+        "uniques": 22,
+        "first_day": "2026-12-12",
+        "last_day": "2026-12-25",
+        "days_reported": 14,
+        "daily_uniques_sum": 26
+      },
+      "clones": {
+        "count": 503,
+        "uniques": 169,
+        "first_day": "2026-12-12",
+        "last_day": "2026-12-25",
+        "days_reported": 14,
+        "daily_uniques_sum": 205
+      }
     }
   }
 }
