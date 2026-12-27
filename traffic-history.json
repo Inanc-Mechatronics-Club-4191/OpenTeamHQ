@@ -386,10 +386,35 @@
       "watchers": 1,
       "open_issues": 0,
       "release_downloads_total": 0
+    },
+    "2026-12-27": {
+      "stars": 5,
+      "forks": 1,
+      "watchers": 1,
+      "open_issues": 0,
+      "release_downloads_total": 0
     }
   },
   "rolling_14d": {
     "2026-12-26": {
+      "views": {
+        "count": 65,
+        "uniques": 22,
+        "first_day": "2026-12-12",
+        "last_day": "2026-12-25",
+        "days_reported": 14,
+        "daily_uniques_sum": 26
+      },
+      "clones": {
+        "count": 503,
+        "uniques": 169,
+        "first_day": "2026-12-12",
+        "last_day": "2026-12-25",
+        "days_reported": 14,
+        "daily_uniques_sum": 205
+      }
+    },
+    "2026-12-27": {
       "views": {
         "count": 65,
         "uniques": 22,
