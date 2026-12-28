@@ -125,6 +125,10 @@
     "2026-12-25": {
       "count": 12,
       "uniques": 2
+    },
+    "2026-12-26": {
+      "count": 1,
+      "uniques": 1
     }
   },
   "daily_clones": {
@@ -251,6 +255,10 @@
     "2026-12-25": {
       "count": 21,
       "uniques": 15
+    },
+    "2026-12-26": {
+      "count": 40,
+      "uniques": 21
     }
   },
   "daily_repo_stats": {
@@ -393,6 +401,13 @@
       "watchers": 1,
       "open_issues": 0,
       "release_downloads_total": 0
+    },
+    "2026-12-28": {
+      "stars": 5,
+      "forks": 1,
+      "watchers": 1,
+      "open_issues": 0,
+      "release_downloads_total": 0
     }
   },
   "rolling_14d": {
@@ -430,6 +445,24 @@
         "last_day": "2026-12-25",
         "days_reported": 14,
         "daily_uniques_sum": 205
+      }
+    },
+    "2026-12-28": {
+      "views": {
+        "count": 66,
+        "uniques": 23,
+        "first_day": "2026-12-13",
+        "last_day": "2026-12-26",
+        "days_reported": 14,
+        "daily_uniques_sum": 27
+      },
+      "clones": {
+        "count": 487,
+        "uniques": 176,
+        "first_day": "2026-12-13",
+        "last_day": "2026-12-26",
+        "days_reported": 14,
+        "daily_uniques_sum": 216
       }
     }
   }
