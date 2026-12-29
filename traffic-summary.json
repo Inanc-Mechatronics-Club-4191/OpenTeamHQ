@@ -1,41 +1,41 @@
 {
-  "updated_at": "2026-12-28",
+  "updated_at": "2026-12-29",
   "evidence_level": "Evidence Level 0: Raw Reach / Distribution Interest (NOT verified adopting team count)",
   "traffic_pat_active": true,
-  "lifetime_views_total": 137,
-  "lifetime_views_daily_uniques_sum": 78,
-  "lifetime_clones_total": 836,
-  "lifetime_clones_daily_uniques_sum": 318,
+  "lifetime_views_total": 138,
+  "lifetime_views_daily_uniques_sum": 79,
+  "lifetime_clones_total": 900,
+  "lifetime_clones_daily_uniques_sum": 354,
   "latest_stars": 5,
   "latest_forks": 1,
   "latest_release_downloads": 0,
-  "days_recorded_views": 32,
-  "days_recorded_clones": 32,
+  "days_recorded_views": 34,
+  "days_recorded_clones": 34,
   "latest_14d": {
-    "captured_on": "2026-12-28",
+    "captured_on": "2026-12-29",
     "views": {
       "count": 66,
       "uniques": 23,
-      "first_day": "2026-12-13",
-      "last_day": "2026-12-26",
+      "first_day": "2026-12-15",
+      "last_day": "2026-12-28",
       "days_reported": 14,
       "daily_uniques_sum": 27
     },
     "clones": {
-      "count": 487,
-      "uniques": 176,
-      "first_day": "2026-12-13",
-      "last_day": "2026-12-26",
+      "count": 457,
+      "uniques": 192,
+      "first_day": "2026-12-15",
+      "last_day": "2026-12-28",
       "days_reported": 14,
-      "daily_uniques_sum": 216
+      "daily_uniques_sum": 240
     }
   },
   "recorded_cloner_bounds": {
-    "lower": 176,
-    "upper": 278
+    "lower": 192,
+    "upper": 306
   },
   "recorded_visitor_bounds": {
     "lower": 26,
-    "upper": 74
+    "upper": 75
   }
 }
